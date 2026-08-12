@@ -1454,6 +1454,7 @@ body.upload-bg .upload-item .ui-status.loading { color:#79c3ff; }
     <span class="data-count-badge" id="dataCountBadge" style="display:none"></span>
     <div class="dl-wrap" id="dlWrap" style="display:none">
     </div>
+    <button class="header-upload-btn" id="btnRefresh" onclick="forceRefresh()" style="display:none" title="ดึงข้อมูลล่าสุดจาก Database"><i data-lucide="refresh-cw" style="width:14px;height:14px" id="refreshIcon"></i> <span class="hide-mobile">รีเฟรช</span></button>
     <button class="header-upload-btn" id="btnGoHome" onclick="goHome()" style="display:none"><i data-lucide="home" style="width:14px;height:14px"></i> <span class="hide-mobile">Home</span></button>
   </div>
 </div>
@@ -3892,6 +3893,10 @@ warmFetchSheet();
 async function refreshInBackground(){
   if(!API_URL) return;
   const before = dailyData.length;
+  // จำวันที่ผู้ใช้กำลังดู + วันล่าสุดเดิม ไว้เทียบด้วย "วันที่" ไม่ใช่ index
+  // (index เพี้ยนได้ถ้า cache กับข้อมูลจริงเริ่มคนละวัน)
+  const viewingDate = (D && D.fileDate) ? D.fileDate : '';
+  const newestBefore = dailyData.length ? dailyData[dailyData.length-1].fileDate : '';
   let result = null;
 
   // ลองซ้ำถ้า Google สะดุด (เดิมพลาดครั้งเดียวก็ยอมแพ้เงียบ → หน้าจอค้างวันเก่า)
@@ -3909,22 +3914,69 @@ async function refreshInBackground(){
   saveSheetCache(dailyData, waterData, stopData);
 
   if(typeof loadDate === 'function' && dailyData.length > 0){
-    // ผู้ใช้ดูวันไหนอยู่ก็คงไว้ตรงนั้น แต่ถ้ากำลังดูวันล่าสุดเดิม
-    // แล้วมีวันใหม่เข้ามา ให้เด้งไปวันล่าสุดใหม่ให้เลย
+    const newestNow = dailyData[dailyData.length-1].fileDate;
+    const hasNewer = newestNow > newestBefore;              // มีวันใหม่กว่าเดิมจริงไหม (เทียบด้วยวันที่)
+    const wasOnNewest = viewingDate && viewingDate === newestBefore; // ผู้ใช้ดูวันล่าสุดเดิมอยู่
+
+    // คงวันที่ผู้ใช้ดูอยู่ไว้ — ยกเว้นถ้าเขาดูวันล่าสุดอยู่แล้วมีวันใหม่เข้ามา ก็เด้งไปวันใหม่
     let idx = dailyData.length - 1;
-    if(D && D.fileDate){
-      let found = dailyData.findIndex(d => d.fileDate === D.fileDate);
-      const wasOnNewest = found === before - 1; // ก่อนหน้านี้ดูวันสุดท้ายอยู่
-      if(found >= 0 && !(wasOnNewest && dailyData.length > before)) idx = found;
+    if(viewingDate && !(wasOnNewest && hasNewer)){
+      const found = dailyData.findIndex(d => d.fileDate === viewingDate);
+      if(found >= 0) idx = found;
     }
     loadDate(idx);
     populateDateSelectors();
 
-    // มีวันใหม่เพิ่มเข้ามา — แจ้งเบาๆ ให้รู้ว่าข้อมูลอัปเดตแล้ว
-    if(dailyData.length > before){
-      showToast('อัปเดตข้อมูลแล้ว — เพิ่ม ' + (dailyData.length - before) + ' วันล่าสุด');
+    if(hasNewer){
+      showToast('อัปเดตข้อมูลแล้ว — วันล่าสุด ' + (formatDateCode(newestNow)||newestNow));
     }
   }
+}
+
+/* ปุ่มรีเฟรช — ทางออกที่ผู้ใช้กดเองได้เสมอ ถ้าเห็นว่าข้อมูลไม่อัปเดต
+   บังคับดึงเต็มจาก Database ข้าม cache (ไม่พึ่ง delta ที่อาจพลาด)
+   ป้องกันเหตุ "อัปแล้วไม่ขึ้น" ถาวร — ไม่ต้อง Ctrl+Shift+R หรือล้าง cache */
+let __refreshing = false;
+async function forceRefresh(){
+  if(__refreshing || !API_URL) return;
+  __refreshing = true;
+  const icon = document.getElementById('refreshIcon');
+  if(icon){ icon.style.transition='transform .8s linear'; icon.style.transform='rotate(360deg)'; }
+
+  const before = dailyData.length;
+  const viewingDate = (D && D.fileDate) ? D.fileDate : '';
+  const newestBefore = dailyData.length ? dailyData[dailyData.length-1].fileDate : '';
+
+  let result = null;
+  for(let i=0; i<3 && !(result && result.success); i++){
+    try {
+      result = await (await fetchWithTimeout(API_URL + '?action=getAll&force=' + i + '&t=' + Date.now(), null, 25000)).json();
+    } catch(e){ result = null; }
+    if(!(result && result.success)) await new Promise(r=>setTimeout(r, 1200*(i+1)));
+  }
+
+  if(icon){ icon.style.transition='none'; icon.style.transform='none'; }
+  __refreshing = false;
+
+  if(!(result && result.success && result.daily)){
+    showToast('ดึงข้อมูลไม่สำเร็จ — เซิร์ฟเวอร์ตอบช้า ลองอีกครั้ง');
+    return;
+  }
+  applySheetData(result.daily, result.water, result.stop);
+  saveSheetCache(dailyData, waterData, stopData);
+
+  const newestNow = dailyData.length ? dailyData[dailyData.length-1].fileDate : '';
+  let idx = dailyData.length - 1;
+  if(viewingDate){
+    const found = dailyData.findIndex(d => d.fileDate === viewingDate);
+    // คงวันเดิมไว้ ยกเว้นเคยดูวันล่าสุดอยู่แล้วมีวันใหม่
+    if(found >= 0 && !(viewingDate === newestBefore && newestNow > newestBefore)) idx = found;
+  }
+  if(typeof loadDate === 'function' && dailyData.length > 0){ loadDate(idx); populateDateSelectors(); }
+
+  const added = dailyData.length - before;
+  showToast(added > 0 ? ('อัปเดตแล้ว — เพิ่ม ' + added + ' วัน (ล่าสุด ' + (formatDateCode(newestNow)||newestNow) + ')')
+                      : ('ข้อมูลเป็นปัจจุบันแล้ว — ' + dailyData.length + ' วัน'));
 }
 
 /* แจ้งเตือนเล็กๆ มุมจอ หายเองใน 4 วิ */
@@ -4028,6 +4080,7 @@ function showDashboard(){
   document.body.classList.remove('guide-bg');
   document.body.classList.add('dashboard-bg');
   document.getElementById('btnGoHome').style.display='inline-flex';
+  document.getElementById('btnRefresh').style.display='inline-flex';
   document.getElementById('modeToggle').style.display='flex';
   document.getElementById('datePickerWrap').style.display='flex';
 
