@@ -3925,7 +3925,7 @@ async function refreshInBackground(){
       if(found >= 0) idx = found;
     }
     loadDate(idx);
-    populateDateSelectors();
+    populateDateSelects();
 
     if(hasNewer){
       showToast('อัปเดตข้อมูลแล้ว — วันล่าสุด ' + (formatDateCode(newestNow)||newestNow));
@@ -3972,7 +3972,7 @@ async function forceRefresh(){
     // คงวันเดิมไว้ ยกเว้นเคยดูวันล่าสุดอยู่แล้วมีวันใหม่
     if(found >= 0 && !(viewingDate === newestBefore && newestNow > newestBefore)) idx = found;
   }
-  if(typeof loadDate === 'function' && dailyData.length > 0){ loadDate(idx); populateDateSelectors(); }
+  if(typeof loadDate === 'function' && dailyData.length > 0){ loadDate(idx); populateDateSelects(); }
 
   const added = dailyData.length - before;
   showToast(added > 0 ? ('อัปเดตแล้ว — เพิ่ม ' + added + ' วัน (ล่าสุด ' + (formatDateCode(newestNow)||newestNow) + ')')
