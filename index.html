@@ -3891,23 +3891,58 @@ warmFetchSheet();
 
 async function refreshInBackground(){
   if(!API_URL) return;
-  try {
-    let result = await takeWarmData();
-    if(result && result.success && result.daily && result.daily.length > 0){
-      applySheetData(result.daily, result.water, result.stop);
-      saveSheetCache(dailyData, waterData, stopData);
-      // refresh current date view silently
-      if(typeof loadDate === 'function' && dailyData.length > 0){
-        let idx = dailyData.length - 1;
-        if(D && D.fileDate){
-          let found = dailyData.findIndex(d => d.fileDate === D.fileDate);
-          if(found >= 0) idx = found;
-        }
-        loadDate(idx);
-        populateDateSelectors();
-      }
+  const before = dailyData.length;
+  let result = null;
+
+  // ลองซ้ำถ้า Google สะดุด (เดิมพลาดครั้งเดียวก็ยอมแพ้เงียบ → หน้าจอค้างวันเก่า)
+  for(let i=0; i<3 && !(result && result.success); i++){
+    try {
+      result = i === 0
+        ? await takeWarmData()
+        : await (await fetchWithTimeout(API_URL + '?action=getAll&bg=' + i + '&t=' + Date.now(), null, 25000)).json();
+    } catch(e){ result = null; }
+    if(!(result && result.success)) await new Promise(r=>setTimeout(r, 1500*(i+1)));
+  }
+  if(!(result && result.success && result.daily && result.daily.length > 0)) return;
+
+  applySheetData(result.daily, result.water, result.stop);
+  saveSheetCache(dailyData, waterData, stopData);
+
+  if(typeof loadDate === 'function' && dailyData.length > 0){
+    // ผู้ใช้ดูวันไหนอยู่ก็คงไว้ตรงนั้น แต่ถ้ากำลังดูวันล่าสุดเดิม
+    // แล้วมีวันใหม่เข้ามา ให้เด้งไปวันล่าสุดใหม่ให้เลย
+    let idx = dailyData.length - 1;
+    if(D && D.fileDate){
+      let found = dailyData.findIndex(d => d.fileDate === D.fileDate);
+      const wasOnNewest = found === before - 1; // ก่อนหน้านี้ดูวันสุดท้ายอยู่
+      if(found >= 0 && !(wasOnNewest && dailyData.length > before)) idx = found;
     }
-  } catch(e) {} // silent fail
+    loadDate(idx);
+    populateDateSelectors();
+
+    // มีวันใหม่เพิ่มเข้ามา — แจ้งเบาๆ ให้รู้ว่าข้อมูลอัปเดตแล้ว
+    if(dailyData.length > before){
+      showToast('อัปเดตข้อมูลแล้ว — เพิ่ม ' + (dailyData.length - before) + ' วันล่าสุด');
+    }
+  }
+}
+
+/* แจ้งเตือนเล็กๆ มุมจอ หายเองใน 4 วิ */
+function showToast(msg){
+  let t = document.getElementById('mlToast');
+  if(!t){
+    t = document.createElement('div');
+    t.id = 'mlToast';
+    t.style.cssText = 'position:fixed;bottom:24px;left:50%;transform:translateX(-50%);z-index:9999;'+
+      'background:#1565C0;color:#fff;font-family:Kanit,sans-serif;font-size:13.5px;'+
+      'padding:11px 22px;border-radius:24px;box-shadow:0 6px 22px rgba(0,0,0,0.35);'+
+      'opacity:0;transition:opacity .3s,transform .3s;pointer-events:none;';
+    document.body.appendChild(t);
+  }
+  t.textContent = '✓ ' + msg;
+  requestAnimationFrame(()=>{ t.style.opacity='1'; t.style.transform='translateX(-50%) translateY(0)'; });
+  clearTimeout(t.__timer);
+  t.__timer = setTimeout(()=>{ t.style.opacity='0'; t.style.transform='translateX(-50%) translateY(10px)'; }, 4000);
 }
 
 async function loadFromSheet(){
