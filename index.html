@@ -2219,6 +2219,24 @@ body.upload-bg .upload-item .ui-status.loading { color:#79c3ff; }
 </div>
 
 <!-- LOADING OVERLAY -->
+<!-- PIN GATE ก่อนเข้าหน้าอัปโหลด (PIN 4 หลัก ฝั่งหน้าเว็บ — กันเข้าโดยไม่ตั้งใจ ไม่ใช่ระบบความปลอดภัยจริง) -->
+<div class="overlay hidden" id="pinOverlay">
+  <div class="overlay-box" style="max-width:340px">
+    <div style="font-size:38px;margin-bottom:6px">🔒</div>
+    <h3>ใส่ PIN เพื่ออัปโหลด</h3>
+    <p style="margin-bottom:16px">กรอกรหัส PIN 4 หลัก</p>
+    <input type="password" id="pinInput" inputmode="numeric" maxlength="4" autocomplete="off"
+      oninput="this.value=this.value.replace(/[^0-9]/g,'')" onkeydown="if(event.key==='Enter')checkPin()"
+      style="width:160px;text-align:center;letter-spacing:12px;font-size:26px;font-family:'Inter';
+             padding:10px 0 10px 12px;border:2px solid var(--border);border-radius:12px;outline:none">
+    <div id="pinError" style="display:none;color:#EF4444;font-family:'Kanit';font-size:12.5px;margin-top:10px">PIN ไม่ถูกต้อง</div>
+    <div style="display:flex;gap:8px;margin-top:18px">
+      <button onclick="closePin()" style="flex:1;padding:11px;border-radius:10px;border:1px solid var(--border);background:#fff;color:var(--text2);font-family:'Kanit';cursor:pointer">ยกเลิก</button>
+      <button onclick="checkPin()" style="flex:1;padding:11px;border-radius:10px;border:none;background:var(--primary);color:#fff;font-family:'Kanit';font-weight:600;cursor:pointer">ยืนยัน</button>
+    </div>
+  </div>
+</div>
+
 <div class="overlay hidden" id="loadingOverlay">
   <div class="overlay-box">
     <div class="truck-scene">
@@ -3229,8 +3247,31 @@ function openGuideSub(btn, id){
   document.getElementById('guideSubtabs').scrollIntoView({behavior:'smooth',block:'start'});
 }
 
-/* ไม่มีการตรวจรหัสผ่านแล้ว — ผู้ใช้เลือกเอาออก เข้าหน้าอัปโหลดได้ตรงๆ */
-function goUpload(){ goUploadReal(); }
+/* PIN gate ก่อนเข้าหน้าอัปโหลด — PIN 4 หลักฝั่งหน้าเว็บ กันคนกดเข้าโดยไม่ตั้งใจ
+   (ไม่ใช่ระบบความปลอดภัยจริง เพราะดูจาก View Source ได้ — การเขียนข้อมูลจริง
+    ไม่มีการตรวจสิทธิ์ตามที่ผู้ใช้เลือกไว้) */
+const UPLOAD_PIN = '4321';
+function goUpload(){
+  const inp = document.getElementById('pinInput');
+  const err = document.getElementById('pinError');
+  if(inp) inp.value = '';
+  if(err) err.style.display = 'none';
+  document.getElementById('pinOverlay').classList.remove('hidden');
+  setTimeout(()=>{ if(inp) inp.focus(); }, 50);
+}
+function closePin(){ document.getElementById('pinOverlay').classList.add('hidden'); }
+function checkPin(){
+  const inp = document.getElementById('pinInput');
+  const err = document.getElementById('pinError');
+  if(inp && inp.value === UPLOAD_PIN){
+    inp.value = '';
+    closePin();
+    goUploadReal();
+  } else {
+    if(err) err.style.display = 'block';
+    if(inp){ inp.value = ''; inp.focus(); }
+  }
+}
 function goUploadReal(){
   document.getElementById('homePage').classList.add('hidden');
   document.getElementById('uploadPage').classList.remove('hidden');
