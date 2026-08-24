@@ -5580,7 +5580,7 @@ function closeAnalysis(){ document.getElementById('anaOverlay').classList.add('h
 /* ส่งครั้งละกี่วัน — Apps Script คิดค่าผ่านทางคงที่ ~4.6 วิ/คำขอ ไม่ว่าจะส่งอะไร
    ส่วนข้อมูลเพิ่มแค่ ~1.2 วิ/วัน ดังนั้นก้อนยิ่งใหญ่ยิ่งคุ้ม
    15 วัน ≈ 23 วิ/คำขอ ยังห่างจากลิมิต 6 นาทีของ Apps Script มาก */
-const BF_BATCH = 15;
+const BF_BATCH = 8;
 let bfFiles = { daily:[], water:[], stop:[] };
 
 function bfLog(msg, cls){
@@ -5669,17 +5669,26 @@ async function bfRun(){
     if(!payload.daily.length && !payload.water.length && !payload.stop.length){
       document.getElementById('bfStat').textContent = `ข้าม ${label}`;
     } else {
-      try {
-        const r = await fetch(API_URL, { method:'POST', headers:{'Content-Type':'text/plain'}, body: JSON.stringify(payload) });
-        const j = await r.json();
-        if(j.success){
-          sent += chunk.length;
-          bfLog(`✓ ${label} — daily ${j.dailySaved||0} · water ${j.waterSaved||0} · stop ${j.stopSaved||0}`, 'bf-ok');
-        } else {
-          failed += chunk.length;
-          bfLog(`✗ ${label} — ${j.error||'ไม่ทราบสาเหตุ'}`, 'bf-err');
+      // ลองซ้ำสูงสุด 4 รอบต่อ batch — Google Apps Script หนืด/ตอบ error เป็นช่วง
+      // ถ้าไม่ retry ข้อมูล batch นั้นจะหลุดหายทันที (สาเหตุที่ "อัปแล้วไม่เข้า")
+      let ok = false, lastErr = '';
+      for(let attempt=1; attempt<=4 && !ok; attempt++){
+        if(attempt>1){
+          document.getElementById('bfStat').textContent = `${label} — ลองใหม่รอบ ${attempt}...`;
+          await new Promise(r=>setTimeout(r, 2000*attempt));
         }
-      } catch(e){ failed += chunk.length; bfLog(`✗ ${label} — ${e.message}`, 'bf-err'); }
+        try {
+          const r = await fetch(API_URL, { method:'POST', headers:{'Content-Type':'text/plain'}, body: JSON.stringify(payload) });
+          const txt = await r.text();
+          if(txt.trim()[0] !== '{'){ lastErr = 'เซิร์ฟเวอร์ตอบไม่ใช่ JSON (Google สะดุด)'; continue; }
+          const j = JSON.parse(txt);
+          if(j.success){
+            ok = true; sent += chunk.length;
+            bfLog(`✓ ${label} — daily ${j.dailySaved||0} · water ${j.waterSaved||0} · stop ${j.stopSaved||0}${attempt>1?` (รอบ ${attempt})`:''}`, 'bf-ok');
+          } else { lastErr = j.error||'ไม่ทราบสาเหตุ'; }
+        } catch(e){ lastErr = e.message; }
+      }
+      if(!ok){ failed += chunk.length; bfLog(`✗ ${label} — ล้มเหลวหลังลอง 4 รอบ: ${lastErr}`, 'bf-err'); }
     }
 
     const done = Math.min(i+BF_BATCH, total);
