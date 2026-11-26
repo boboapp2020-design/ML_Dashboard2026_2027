@@ -1450,7 +1450,7 @@ body.upload-bg .upload-item .ui-status.loading { color:#79c3ff; }
         <select id="dateTo" onchange="loadRange()"></select>
       </div>
     </div>
-    <div class="header-badge" id="metaBadge">Crop 2025/26</div>
+    <div class="header-badge" id="metaBadge">Crop <span class="season-label">2026/27</span></div>
     <span class="data-count-badge" id="dataCountBadge" style="display:none"></span>
     <div class="dl-wrap" id="dlWrap" style="display:none">
     </div>
@@ -1464,7 +1464,7 @@ body.upload-bg .upload-item .ui-status.loading { color:#79c3ff; }
   <div class="home-container">
     <div class="welcome-logo"><img src="assets/logo.png" alt="Mitr Phol Logo"></div>
     <h2>Mitr Lao Sugar Dashboard<span class="idash-badge"><svg viewBox="0 0 152 44" xmlns="http://www.w3.org/2000/svg"><rect x="0" y="24" width="8" height="20" rx="3" fill="#1E49E2"/><rect x="12" y="15" width="8" height="29" rx="3" fill="#3D6EF7"/><rect x="24" y="7" width="8" height="37" rx="3" fill="#6D97F8"/><rect x="36" y="0" width="8" height="44" rx="3" fill="#A8C3FB"/><text x="50" y="36" font-family="Inter,Arial,sans-serif" font-weight="800" font-size="38" fill="#1D49DB">iDash</text></svg></span></h2>
-    <p class="welcome-sub">ระบบรายงานผลการผลิตน้ำตาลทราย ประจำฤดูหีบ 2025/26</p>
+    <p class="welcome-sub">ระบบรายงานผลการผลิตน้ำตาลทราย ประจำฤดูหีบ <span class="season-label">2026/27</span></p>
     <div class="home-cards">
       <div class="home-card" onclick="goUpload()">
         <div class="hc-icon"><i data-lucide="upload-cloud"></i></div>
@@ -2185,7 +2185,7 @@ body.upload-bg .upload-item .ui-status.loading { color:#79c3ff; }
 </div>
 </div><!-- end dashboardPanel -->
 
-<div class="footer">Mitr Lao Sugar Co., Ltd. | Production Dashboard | Crop Year 2025/26<br><span style="font-size:11px;opacity:0.75;">พัฒนาโดย นายสุรศักดิ์ นามวรรณ แผนกบริหารคุณภาพ มิตรลาว</span></div>
+<div class="footer">Mitr Lao Sugar Co., Ltd. | Production Dashboard | Crop Year <span class="season-label">2026/27</span><br><span style="font-size:11px;opacity:0.75;">พัฒนาโดย นายสุรศักดิ์ นามวรรณ แผนกบริหารคุณภาพ มิตรลาว</span></div>
 
 <!-- TREND MODAL -->
 <div class="trend-overlay hidden" id="trendOverlay" onclick="if(event.target===this) closeTrendModal()">
@@ -3392,6 +3392,16 @@ function handleSlotFile(file, type){
     document.getElementById(c.input).value='';
     return;
   }
+  // กันอัปไฟล์ข้ามฤดู — ไฟล์ฤดูก่อนยังอยู่ในโฟลเดอร์เดิม เลือกพลาดง่าย
+  const seasonCode = fileToDateCode(file.name);
+  if(seasonCode && !inSeason(seasonCode)){
+    showError('ไฟล์ไม่อยู่ในฤดูการผลิต '+SEASON.label,
+      'ไฟล์วันที่ '+formatDateCode(seasonCode)+' เป็นของฤดูอื่น ระบบรับเฉพาะ '+
+        formatDateCode(SEASON.from)+' ถึง '+formatDateCode(SEASON.to),
+      'ไฟล์: '+file.name);
+    document.getElementById(c.input).value='';
+    return;
+  }
   c.set(file);
   /* ไม่เก็บสำเนาไฟล์ Excel ลงเครื่องแล้ว — เดิมเก็บเป็น base64 (~250 KB/ไฟล์)
      พออัปหลายวันจะกิน localStorage จนเต็ม แล้ว cache ของแดชบอร์ดเซฟไม่ลง
@@ -3810,7 +3820,16 @@ async function sendEmailNotification(daily, water, stop, statusDiv){
    GOOGLE SHEETS API
    ═══════════════════════════════════════════════════════════════ */
 
-const ML_CACHE_KEY = 'mlSheetCache_v2';
+/* ── ฤดูการผลิตปัจจุบัน ─────────────────────────────────────────
+   ขึ้นฤดูใหม่: แก้ค่าในก้อนนี้ที่เดียว แล้วเปลี่ยนชื่อแท็บข้อมูลเก่าในชีต
+   label = ข้อความบนหน้าจอ · code = ใช้แยก cache ในเบราว์เซอร์ตามฤดู
+   from/to = ช่วงรหัสวันที่ในชื่อไฟล์ (YYMMDD) ที่รับอัปโหลด — รายงานน้ำ
+   ของฤดูก่อนยาวถึงกลาง พ.ค. จึงตัดฤดูที่ 1 มิ.ย. ถึง 31 พ.ค. ปีถัดไป  */
+const SEASON = { label:'2026/27', code:'2026-27', from:'260601', to:'270531' };
+function inSeason(code){ return !!code && code >= SEASON.from && code <= SEASON.to; }
+
+// cache แยกตามฤดู — ไม่งั้นข้อมูลฤดูก่อนที่ค้างในเบราว์เซอร์จะปนกับฤดูใหม่
+const ML_CACHE_KEY = 'mlSheetCache_' + SEASON.code;
 const ML_CACHE_TTL = 10 * 60 * 1000; // 10 นาที
 
 /* ล้างสำเนาไฟล์ Excel ที่เวอร์ชันเก่าเคยเก็บไว้ (mlFile_/mlFileName_)
@@ -3822,6 +3841,8 @@ function purgeLegacyStoredFiles(){
     for(let i=0;i<localStorage.length;i++){
       const k = localStorage.key(i);
       if(k && (k.indexOf('mlFile_')===0 || k.indexOf('mlFileName_')===0)) doomed.push(k);
+      // cache ข้อมูลแดชบอร์ดของฤดูอื่น (รวมคีย์เก่า mlSheetCache_v2) — ไม่ใช้แล้ว
+      else if(k && k.indexOf('mlSheetCache_')===0 && k !== ML_CACHE_KEY) doomed.push(k);
     }
     doomed.forEach(k=>{ try{ localStorage.removeItem(k); }catch(e){} });
     return doomed.length;
@@ -4078,7 +4099,7 @@ async function loadFromSheet(){
       if(dailyData.length > 0 || waterData.length > 0){
         showDashboard();
       } else {
-        alert('⚠️ ไม่พบข้อมูลใน Database - กรุณา upload ไฟล์ Excel ก่อน');
+        alert('ฤดูการผลิต ' + SEASON.label + ' ยังไม่มีข้อมูล — อัปโหลดไฟล์วันแรกได้เลย');
         goHome();
       }
     } else {
@@ -5590,12 +5611,14 @@ function bfLog(msg, cls){
 }
 
 // เก็บเฉพาะ .xlsx/.xls ที่มีรหัสวันที่ในชื่อ และถ้าวันซ้ำให้ใช้ revision สูงสุด (R1/R2)
+let bfSkippedSeason = 0;   // ไฟล์ที่ข้ามเพราะอยู่นอกฤดูปัจจุบัน
 function bfCollect(input){
   const best = {};
   [...(input.files||[])].forEach(f=>{
     if(!/\.xlsx?$/i.test(f.name)) return;
     const code = fileToDateCode(f.name);
     if(!code) return;
+    if(!inSeason(code)){ bfSkippedSeason++; return; }  // ไฟล์ฤดูก่อนในโฟลเดอร์เดียวกัน
     const rev = fileRevision(f.name);
     if(!best[code] || rev > best[code].rev) best[code] = { file:f, rev };
   });
@@ -5603,6 +5626,7 @@ function bfCollect(input){
 }
 
 function bfScan(){
+  bfSkippedSeason = 0;
   bfFiles.daily = bfCollect(document.getElementById('bfDaily'));
   bfFiles.water = bfCollect(document.getElementById('bfWater'));
   bfFiles.stop  = bfCollect(document.getElementById('bfStop'));
@@ -5615,6 +5639,10 @@ function bfScan(){
     พบ <b>${n('daily')}</b> วัน (ผลวิเคราะห์) · <b>${n('water')}</b> วัน (น้ำ-ไฟฟ้า) · <b>${n('stop')}</b> วัน (หยุดหีบ)<br>
     รวมทั้งหมด <b>${sorted.length} วัน</b> — ตั้งแต่ ${formatDateCode(sorted[0])} ถึง ${formatDateCode(sorted[sorted.length-1])}
     <span style="color:#6b7f99">(จะส่งครั้งละ ${BF_BATCH} วัน รวม ${Math.ceil(sorted.length/BF_BATCH)} รอบ)</span>` : '';
+  if(bfSkippedSeason){
+    document.getElementById('bfSummary').innerHTML +=
+      `<div style="color:#6b7f99;margin-top:6px">ข้าม ${bfSkippedSeason} ไฟล์ที่ไม่ใช่ฤดู ${SEASON.label}</div>`;
+  }
 
   document.getElementById('bfGo').disabled = sorted.length === 0;
   return sorted;
@@ -6144,6 +6172,7 @@ function initIcons(){
 
 document.addEventListener('DOMContentLoaded',function(){
   purgeLegacyStoredFiles(); // คืนพื้นที่จากเวอร์ชันเก่าที่เคยเก็บไฟล์ Excel ไว้
+  document.querySelectorAll('.season-label').forEach(el=>{ el.textContent = SEASON.label; });
   try { goHome(); } catch(e){}
   initIcons();
   warmFetchSheet(); // เผื่อกรณี warm fetch ตอน parse ถูกใช้ไปแล้ว
