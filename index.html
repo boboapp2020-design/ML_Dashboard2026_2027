@@ -3538,11 +3538,7 @@ async function prefetchForValidation(){
   try {
     // ใช้ผลจาก warm fetch ที่ยิงไว้แล้ว แทนการยิงซ้ำ
     let result = await takeWarmData();
-    if(result && result.success){
-      dailyData = result.daily || [];
-      waterData = result.water || [];
-      stopData  = result.stop  || [];
-    }
+    if(result && result.success) applySheetData(result.daily, result.water, result.stop);
   } catch(e){}
 }
 
@@ -4116,9 +4112,12 @@ function loadSheetCache(){
 }
 
 function applySheetData(daily, water, stop){
-  dailyData = daily || [];
-  waterData = water || [];
-  stopData  = stop  || [];
+  // แสดงเฉพาะวันในฤดูปัจจุบัน — ฤดูก่อนจะไม่โผล่ ไม่ว่าจะยังอยู่ใน Database
+  // หรือค้างใน cache ของเบราว์เซอร์ (backup ฤดู 2025/26 อยู่ที่ backup_2025-26/)
+  const cur = r => r && inSeason(String(r.fileDate || ''));
+  dailyData = (daily || []).filter(cur);
+  waterData = (water || []).filter(cur);
+  stopData  = (stop  || []).filter(cur);
   dailyData.sort((a,b)=>(a.fileDate||'').localeCompare(b.fileDate||''));
   waterData.sort((a,b)=>(a.fileDate||'').localeCompare(b.fileDate||''));
   stopData.sort((a,b)=>(a.fileDate||'').localeCompare(b.fileDate||''));
@@ -4314,9 +4313,12 @@ async function loadFromSheet(){
   let cached = loadSheetCache();
   if(cached && (cached.daily||[]).length > 0){
     applySheetData(cached.daily, cached.water, cached.stop);
-    showDashboard();
-    refreshInBackground(); // อัพเดตเงียบๆ ใน background
-    return;
+    if(dailyData.length > 0){
+      showDashboard();
+      refreshInBackground(); // อัพเดตเงียบๆ ใน background
+      return;
+    }
+    // cache มีแต่ข้อมูลฤดูก่อน → ทิ้ง แล้วไปถาม Database ตามปกติ
   }
 
   // ── ไม่มี cache → รอผลจาก warm fetch ที่ยิงไว้ตั้งแต่เปิดหน้า ──
