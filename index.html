@@ -2493,18 +2493,58 @@ function stBadge(val,target,mode='gt'){
    ใช้เป็น backup เผื่อวันหลังอยากได้ค่าที่ parser ยังไม่ได้ดึงออกมา
    ปัดทศนิยม 6 ตำแหน่งเพื่อคุมขนาดให้ต่ำกว่าลิมิต 50,000 ตัวอักษร/เซลล์ของ Sheets
    ฟิลด์นี้ขึ้นต้นด้วย _ ฝั่ง Apps Script จะไม่ส่งกลับมาตอนโหลดแดชบอร์ด    */
+/* เซลล์ Google Sheet รับได้ไม่เกิน 50,000 ตัวอักษร — ฟอร์ม 2026/27 มีเซลล์มากขึ้น ~40%
+   จนใกล้ลิมิต เดิมตัดสตริงทิ้งกลางทางทำให้ JSON เสียทั้งก้อน
+   ตอนนี้ถ้าเกินจะลดทีละขั้นโดย JSON ยังอ่านได้เสมอ:
+   0 = ครบทุกเซลล์ · 1 = ตัดป้ายข้อความยาว (หัวข้อในฟอร์ม ซึ่งเหมือนกันทุกวัน)
+   2 = เหลือแต่ตัวเลข · 3 = ตัวเลข 4 ตำแหน่ง   (ระดับที่ใช้เก็บใน "_trim")  */
+const BK_RAW_LIMIT = 49000;
 function bkRaw(ws){
   try {
-    const o = {};
+    const cells = [];
     for(const k in ws){
       if(k[0] === '!') continue;
       const v = ws[k].v;
       if(v === undefined || v === null || String(v).trim() === '') continue;
-      o[k] = (typeof v === 'number') ? +v.toFixed(6) : String(v);
+      cells.push([k, v]);
     }
-    const s = JSON.stringify(o);
-    return s.length > 49000 ? s.slice(0, 49000) : s;  // กันเกินลิมิตเซลล์
+    const build = level => {
+      const o = {};
+      for(const [k, v] of cells){
+        if(typeof v === 'number'){ o[k] = +v.toFixed(level >= 3 ? 4 : 6); continue; }
+        const s = String(v);
+        if(level >= 2) continue;
+        if(level >= 1 && s.length > 12) continue;
+        o[k] = s;
+      }
+      if(level) o._trim = level;
+      return JSON.stringify(o);
+    };
+    for(let level = 0; level <= 3; level++){
+      const s = build(level);
+      if(s.length <= BK_RAW_LIMIT) return s;
+    }
+    return '';
   } catch(e){ return ''; }
+}
+
+/* อ่านไฟล์ Excel — ถ้าไฟล์ถูกล็อก (Sensitivity label ขององค์กร หรือใส่รหัสผ่าน)
+   เบราว์เซอร์ถอดไม่ได้ ให้บอกสาเหตุชัด ๆ แทนข้อความ error ของไลบรารี */
+function readWorkbook(data){
+  const u8 = data instanceof Uint8Array ? data : new Uint8Array(data);
+  const isOle = u8.length > 8 && u8[0]===0xD0 && u8[1]===0xCF && u8[2]===0x11 && u8[3]===0xE0;
+  if(isOle){
+    // ชื่อ stream ในไฟล์เป็น UTF-16 — หา "EncryptedPackage"
+    const probe = 'EncryptedPackage';
+    const n = Math.min(u8.length, 200000);
+    outer: for(let i=0; i<n-probe.length*2; i++){
+      for(let j=0; j<probe.length; j++){
+        if(u8[i+j*2] !== probe.charCodeAt(j) || u8[i+j*2+1] !== 0) continue outer;
+      }
+      throw new Error('ไฟล์ถูกล็อก (Sensitivity label/รหัสผ่าน) — ระบบอ่านไม่ได้');
+    }
+  }
+  return XLSX.read(u8, {type:'array'});
 }
 
 function fileToDateCode(filename){
@@ -2707,10 +2747,38 @@ function extractRowItems(ws, items, colToday, colWeek, colPeriod, colTodate, col
    EXCEL PARSING — SheetJS
    ═══════════════════════════════════════════════════════════════ */
 
+/* ── Template Daily Report ฤดู 2026/27 ─────────────────────────────
+   ฟอร์มใหม่เพิ่มคอลัมน์ "THIS MONTH" แทรกในทั้ง 3 บล็อก (G, P, Y) และเพิ่มหน้า 3
+   (Refined sugar / Affination / Refinery แถว 150+) — แถวหน้า 1-2 เหมือนเดิมทุกแถว
+   แทนที่จะแก้พิกัดทีละช่อง (เสี่ยงพลาดและอ่านไฟล์ฤดูก่อนไม่ได้) จะย้ายเซลล์ของ
+   ฟอร์มใหม่กลับไปตำแหน่งฟอร์มเดิมก่อน แล้วใช้ตัวอ่านเดิมทั้งชุด
+   คอลัมน์ THIS MONTH ไม่ได้ขึ้นแดชบอร์ด แต่ยังอยู่ใน _raw (สำรองทั้งแผ่น)  */
+const DAILY_V2_COLMAP = {
+  G:null, H:'G', I:'H',                                  // บล็อกซ้าย:  D E F [G=month] H I
+  J:'I', K:'J', L:'K', M:'L', N:'M', O:'N', P:null, Q:'O', R:'P',   // บล็อกกลาง
+  S:'Q', T:'R', U:'S', V:'T', W:'U', X:'V', Y:null, Z:'W', AA:'X'   // บล็อกขวา
+};
+function isDailyV2(ws){
+  const c = ws && ws['G5'];
+  return !!c && /MONTH/i.test(String(c.v));   // ฟอร์มเดิม G5 = "TO-DATE"
+}
+function remapDailyV2(ws){
+  const o = {};
+  for(const k in ws){
+    if(k[0] === '!'){ o[k] = ws[k]; continue; }
+    const m = k.match(/^([A-Z]+)(\d+)$/);
+    if(!m) continue;
+    const to = (m[1] in DAILY_V2_COLMAP) ? DAILY_V2_COLMAP[m[1]] : m[1];
+    if(to) o[to + m[2]] = ws[k];
+  }
+  return o;
+}
+
 function parseDailyExcel(wb, filename){
   let sheetName = wb.SheetNames.find(n => n.toLowerCase().includes('daily')) || wb.SheetNames[0];
-  let ws = wb.Sheets[sheetName];
-  if(!ws) return null;
+  let wsReal = wb.Sheets[sheetName];
+  if(!wsReal) return null;
+  let ws = isDailyV2(wsReal) ? remapDailyV2(wsReal) : wsReal;
 
   let dateCode = fileToDateCode(filename);
   let dateVal = cvs(ws,3,4);
@@ -2821,7 +2889,7 @@ function parseDailyExcel(wb, filename){
     // ค่าอยู่ช่วง 0.95-0.98 ต้องเก็บ 4 ตำแหน่ง — ถ้าใช้ cvn (2 ตำแหน่ง) จะกลายเป็น 0.97 เหมือนกันหมดทุกวัน
     kb_today: cvn4(ws,7,12), kb_week: cvn4(ws,7,13), kb_period: cvn4(ws,7,14), kb_todate: cvn4(ws,7,15), kb_target: cvs(ws,7,16),
     kp_today: cvn4(ws,8,12), kp_week: cvn4(ws,8,13), kp_period: cvn4(ws,8,14), kp_todate: cvn4(ws,8,15), kp_target: cvs(ws,8,16),
-    _raw: bkRaw(ws)   // สำเนาสำรองทั้งแผ่น
+    _raw: bkRaw(wsReal)   // สำเนาสำรองทั้งแผ่น ตามพิกัดจริงของไฟล์ (รวม THIS MONTH และหน้า 3)
   };
 
   // ── น้ำใช้/น้ำเสียประจำวัน: anchor-based (row position varies by report) ──
@@ -3591,7 +3659,7 @@ async function processUpload(){
       <span class="ui-status loading">กำลังอ่าน...</span>`;
     statusDiv.appendChild(itemEl);
     parseJobs.push(stagedDaily.arrayBuffer().then(data=>{
-      let wb = XLSX.read(data, {type:'array'});
+      let wb = readWorkbook(data);
       let parsed = parseDailyExcel(wb, stagedDaily.name);
       if(parsed){
         parsedDaily.push(parsed);
@@ -3615,7 +3683,7 @@ async function processUpload(){
       <span class="ui-status loading">กำลังอ่าน...</span>`;
     statusDiv.appendChild(itemEl);
     parseJobs.push(stagedWater.arrayBuffer().then(data=>{
-      let wb = XLSX.read(data, {type:'array'});
+      let wb = readWorkbook(data);
       let parsed = parseWaterExcel(wb, stagedWater.name);
       if(parsed){
         parsedWater.push(parsed);
@@ -3639,7 +3707,7 @@ async function processUpload(){
       <span class="ui-status loading">กำลังอ่าน...</span>`;
     statusDiv.appendChild(itemEl);
     parseJobs.push(stagedStop.arrayBuffer().then(data=>{
-      let wb = XLSX.read(data, {type:'array'});
+      let wb = readWorkbook(data);
       let parsed = parseStoptimeExcel(wb, stagedStop.name);
       if(parsed){
         parsedStop.push(parsed);
@@ -5652,7 +5720,7 @@ async function bfParse(entry, parser){
   if(!entry) return null;
   try {
     const buf = await entry.file.arrayBuffer();
-    const wb  = XLSX.read(new Uint8Array(buf), {type:'array'});
+    const wb  = readWorkbook(buf);
     return parser(wb, entry.file.name);
   } catch(e){ return { __error: e.message }; }
 }
