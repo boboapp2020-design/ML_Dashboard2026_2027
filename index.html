@@ -4687,8 +4687,9 @@ function renderSummaryNew(){
   let params=[
     {id:'pCCS',  label:'CCS',         color:'#4F9DFF', unit:'',
      vT:D.ccs_today,    vWk:D.ccs_week,    vPd:D.ccs_period,    vMo:D.ccs_month,    vTd:D.ccs_todate,    vTgt:D.ccs_target},
-    {id:'pPurity',label:'% Purity',   color:'#10B981', unit:'%',
-     vT:D.purity_today, vWk:D.purity_week, vPd:D.purity_period, vMo:D.purity_month, vTd:D.purity_todate, vTgt:D.purity_target},
+    // Purity = VHP-MASS (แถว 115) — แถว 98 (purity_*) คือ DCR-MASS ซึ่งเริ่มผลิตกลางฤดู ต้นฤดูจึงเป็น 0
+    {id:'pPurity',label:'% Purity (VHP-Mass)', color:'#10B981', unit:'%',
+     vT:D.vhpm_purity_today, vWk:D.vhpm_purity_week, vPd:D.vhpm_purity_period, vMo:D.vhpm_purity_month, vTd:D.vhpm_purity_todate, vTgt:D.vhpm_purity_target},
     {id:'pYield', label:'% Yield CCS',color:'#F59E0B', unit:'%',
      vT:D.pctccs_today, vWk:D.pctccs_week, vPd:D.pctccs_period, vMo:D.pctccs_month, vTd:D.pctccs_todate, vTgt:D.pctccs_target},
     {id:'pME',    label:'% M.E.',     color:'#A855F7', unit:'%',
