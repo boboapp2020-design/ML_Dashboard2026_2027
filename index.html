@@ -2131,6 +2131,30 @@ body.upload-bg .upload-item .ui-status.loading { color:#79c3ff; }
   <div class="sec"><div class="dot"></div>Filter Cake</div>
   <div class="g g4" style="margin-bottom:14px" id="fcKpiRow2"></div>
   <div class="card" style="overflow-x:auto" id="fcTable2"></div>
+
+  <!-- หน้า 3 ของฟอร์ม 2026/27 — ซ่อนเองถ้าวันที่ดูอยู่ไม่มีข้อมูลหน้านี้ (ไฟล์ฤดูก่อน) -->
+  <div id="page3Wrap">
+    <div class="tab-divider"></div>
+    <div class="sec"><div class="dot"></div>Refined &amp; W-200 Sugar</div>
+    <div class="card" style="overflow-x:auto" id="sugar3Table"></div>
+    <div class="tab-divider"></div>
+    <div class="sec"><div class="dot"></div>Boiling House — R / W Massecuite</div>
+    <div class="card" style="overflow-x:auto" id="boil3Table"></div>
+    <div class="tab-divider"></div>
+    <div class="sec"><div class="dot"></div>Affination</div>
+    <div class="card" style="overflow-x:auto" id="affinTable"></div>
+    <div class="tab-divider"></div>
+    <div class="sec"><div class="dot"></div>Refinery Station &amp; pH Liquor</div>
+    <div class="card" style="overflow-x:auto" id="refineryTable"></div>
+    <div class="tab-divider"></div>
+    <div class="sec"><div class="dot"></div>Sugar Condition &amp; Determined Losses</div>
+    <div class="card" style="overflow-x:auto" id="right3Table"></div>
+  </div>
+  <div id="diffWrap">
+    <div class="tab-divider"></div>
+    <div class="sec"><div class="dot"></div>Diff Stock</div>
+    <div class="card" style="overflow-x:auto" id="diffTable"></div>
+  </div>
 </div>
 
 <!-- TAB: STEAM -->
@@ -2731,12 +2755,137 @@ const FC_ITEMS = [
   {key:'fc_moist',   label:'% Moisture'},
   {key:'fc_pol',     label:'% Pol'}
 ];
+/* ── หน้า 3 ของฟอร์ม 2026/27 (แถว 153-210) ──────────────────────────
+   ใช้พิกัดฟอร์มเดิมหลัง remap: บล็อกซ้าย D-H · กลาง L-P · ขวา T-X
+   prefix ไม่ซ้ำของเดิม (rs_ = Raw Syrup อยู่แล้ว จึงใช้ ref_ สำหรับ Refined) */
+const SUGAR3_ITEMS = [
+  {row:154, key:'ref_wt',     label:'Weight (Ton)',  grp:'REFINED SUGAR'},
+  {row:155, key:'ref_pol',    label:'% Pol'},
+  {row:156, key:'ref_moist',  label:'% Moisture'},
+  {row:157, key:'ref_colour', label:'Colour'},
+  {row:158, key:'ref_ash',    label:'% Ash'},
+  {row:159, key:'ref_rsug',   label:'% R.S.'},
+  {row:160, key:'ref_ma',     label:'MA'},
+  {row:161, key:'ref_cv',     label:'CV'},
+  {row:162, key:'ref_sed',    label:'Sediment'},
+  {row:164, key:'w200_wt',     label:'Weight (Ton)', grp:'W - 200 SUGAR'},
+  {row:165, key:'w200_pol',    label:'% Pol'},
+  {row:166, key:'w200_moist',  label:'% Moisture'},
+  {row:167, key:'w200_colour', label:'Colour'},
+  {row:168, key:'w200_ash',    label:'% Ash'},
+  {row:169, key:'w200_rsug',   label:'% R.S.'},
+  {row:170, key:'w200_ma',     label:'MA'},
+  {row:171, key:'w200_cv',     label:'CV'},
+  {row:172, key:'w200_sed',    label:'Sediment'}
+];
+const AFFIN_ITEMS = [
+  {row:177, key:'afm_brix',   label:'Brix',   grp:'AFFINATED MAGMA'},
+  {row:178, key:'afm_purity', label:'Purity'},
+  {row:179, key:'afm_ph',     label:'pH'},
+  {row:180, key:'afs_pol',    label:'Pol',    grp:'AFFINATED SUGAR'},
+  {row:181, key:'afs_colour', label:'Colour'},
+  {row:182, key:'afs_ash',    label:'Ash'},
+  {row:183, key:'afs_ph',     label:'pH'},
+  {row:184, key:'gm_brix',    label:'Brix',   grp:'GREEN MOLASSES'},
+  {row:185, key:'gm_purity',  label:'Purity'},
+  {row:186, key:'gm_ash',     label:'Ash'},
+  {row:187, key:'gm_ph',      label:'pH'}
+];
+const REFINERY_ITEMS = [
+  {row:191, key:'rml_brix',     label:'Brix',          grp:'REMELT LIQUOR'},
+  {row:192, key:'rml_colour',   label:'Colour'},
+  {row:193, key:'fil_brix',     label:'Brix',          grp:'FILTRATE LIQUOR'},
+  {row:194, key:'fil_colour',   label:'Colour'},
+  {row:195, key:'fil_turb',     label:'Turbidity (%)'},
+  {row:196, key:'fine_brix',    label:'Brix',          grp:'FINE LIQUOR'},
+  {row:197, key:'fine_colour',  label:'Colour'},
+  {row:198, key:'finev_brix',   label:'Brix',          grp:'FINE LIQUOR AFTER EVAP'},
+  {row:199, key:'finev_colour', label:'Colour'},
+  {row:203, key:'phl_remeltsug', label:'pH of Remelting Sugar',     grp:'pH LIQUOR'},
+  {row:204, key:'phl_remelt',    label:'pH of Remelt Liquor'},
+  {row:205, key:'phl_limed',     label:'pH of Limed Liquor'},
+  {row:206, key:'phl_filtrate',  label:'pH of Filtrate Liquor'},
+  {row:207, key:'phl_fine',      label:'pH of Fine Liquor'},
+  {row:208, key:'phl_fineevap',  label:'pH of Fine Liquor After Evap'},
+  {row:209, key:'phl_rmol',      label:'pH of R Molasses'},
+  {row:210, key:'phl_wmol',      label:'pH of W Molasses'}
+];
+const BOIL3_ITEMS = [
+  {row:154, key:'rmass_strike', label:'No. of Strike',          grp:'R - MASSECUITE'},
+  {row:155, key:'rmass_vol',    label:'Volume (Cu.m.)'},
+  {row:156, key:'rmass_cycle',  label:'Cycle Time'},
+  {row:157, key:'rmass_op',     label:'Operation Time'},
+  {row:158, key:'rmass_brix',   label:'Brix'},
+  {row:159, key:'rmass_purity', label:'Purity'},
+  {row:160, key:'rmass_kgm3',   label:'Kgs. Sugar / Cu.m. Mass'},
+  {row:162, key:'rmol_brix',    label:'Brix',                   grp:'R - MOLASSES'},
+  {row:163, key:'rmol_purity',  label:'Purity'},
+  {row:164, key:'rmol_colour',  label:'Colour'},
+  {row:165, key:'rmol_pdrop',   label:'Purity Drop'},
+  {row:166, key:'rmol_xtal',    label:'% Crystal Content'},
+  {row:168, key:'wmass_strike', label:'No. of Strike',          grp:'W - MASSECUITE'},
+  {row:169, key:'wmass_vol',    label:'Volume (Cu.m.)'},
+  {row:170, key:'wmass_cycle',  label:'Cycle Time'},
+  {row:171, key:'wmass_op',     label:'Operation Time'},
+  {row:172, key:'wmass_brix',   label:'Brix'},
+  {row:173, key:'wmass_purity', label:'Purity'},
+  {row:174, key:'wmass_kgm3',   label:'Kgs. Sugar / Cu.m. Mass'},
+  {row:176, key:'wmol_brix',    label:'Brix',                   grp:'W - MOLASSES'},
+  {row:177, key:'wmol_purity',  label:'Purity'},
+  {row:178, key:'wmol_colour',  label:'Colour'},
+  {row:179, key:'wmol_pdrop',   label:'Purity Drop'},
+  {row:180, key:'wmol_xtal',    label:'% Crystal Content'},
+  {row:185, key:'hcmol_brix',   label:'% Brix',                 grp:'HC - MOL. (Nutsch)'},
+  {row:186, key:'hcmol_purity', label:'Purity'},
+  {row:187, key:'hcmol_pdrop',  label:'Purity Drop'},
+  {row:188, key:'vcmol_brix',   label:'% Brix',                 grp:'VC - MOL. (Nutsch)'},
+  {row:189, key:'vcmol_purity', label:'Purity'},
+  {row:190, key:'vcmol_pdrop',  label:'Purity Drop'}
+];
+// DIFF STOCK: ฟอร์ม 2026/27 อยู่แถว 154-157 · ฟอร์มเดิมอยู่แถว 61-64 (บล็อกขวาเหมือนกัน)
+const DIFF_ITEMS = [
+  {row:154, oldRow:61, key:'diff_est',    label:'Diff Est. Tons Sugar in Process', grp:'DIFF STOCK'},
+  {row:155, oldRow:62, key:'diff_prod',   label:'Sugar Must Be Practically Producible'},
+  {row:156, oldRow:63, key:'diff_totpct', label:'Total Sugar incl. Stock % Cane'},
+  {row:157, oldRow:64, key:'diff_yield',  label:'Yield (kg/TC)'}
+];
+const RIGHT3_ITEMS = [
+  {row:161, key:'rsug_temp', label:'R Sugar : Temp.',          grp:'SUGAR CONDITION'},
+  {row:162, key:'rsug_sf',   label:'R Sugar : Safety Factor'},
+  {row:163, key:'wsug_temp', label:'W-200 Sugar : Temp.'},
+  {row:164, key:'wsug_sf',   label:'W-200 Sugar : Safety Factor'},
+  {row:168, key:'dl_ww_ton', label:'Sugar in Waste Water (Ton)',      grp:'DETERMINED LOSSES'},
+  {row:169, key:'dl_ww_pct', label:'% Sugar Losses in Waste Water'},
+  {row:170, key:'dl_cw_ton', label:'Sugar in Condenser Water (Ton)'},
+  {row:171, key:'dl_cw_pct', label:'% Sugar Losses in Condenser Water'}
+];
+// THIS MONTH ของฟิลด์หลักที่อ่านแบบระบุช่อง: [key, row, คอลัมน์ To-date, รูปแบบ]
+// รูปแบบ  n = ทศนิยม 2 · i = มีคอมมา (ตัน/kWh) · 4 = ทศนิยม 4 (Kb/Kp)
+const MONTH_FIELDS = [
+  ['cane',7,7,'i'],['fiber',8,7,'n'],['pol',9,7,'n'],['ccs',10,7,'n'],['burnt',11,7,'n'],['trash',12,7,'n'],['soil',13,7,'n'],
+  ['vhp',31,7,'i'],['vhp_pol',32,7,'n'],['vhp_moist',33,7,'n'],['vhp_colour',34,7,'i'],
+  ['totsugar',43,7,'i'],['totsugar_pol',44,7,'n'],['pcttelq',45,7,'n'],['pct96',46,7,'n'],['pctccs',47,7,'n'],
+  ['fm',54,7,'i'],['fm_pctcane',55,7,'n'],['fm_hydrobrix',56,7,'n'],['fm_brix',57,7,'n'],['fm_purity',58,7,'n'],
+  ['fm_rs',59,7,'n'],['fm_ash',60,7,'n'],['fm_tempinlet',61,7,'n'],['fm_tempoutlet',62,7,'n'],['fm_tsai',63,7,'n'],
+  ['purity',98,7,'n'],
+  ['kb',7,15,'4'],['kp',8,15,'4'],
+  ['fc',28,15,'i'],['fc_pctcane',29,15,'n'],['fc_moist',30,15,'n'],['fc_pol',31,15,'n'],
+  ['cpw',33,15,'n'],['mjpw',34,15,'n'],['tspw',35,15,'n'],
+  ['recov',36,15,'n'],['loss',37,15,'n'],['loss_bag',38,15,'n'],['loss_fc',39,15,'n'],['loss_fm',40,15,'n'],
+  ['loss_undet',41,15,'n'],['bhr',42,15,'n'],['sjm',43,15,'n'],
+  ['steam',45,15,'i'],['steamtc',46,15,'n'],['avgsteam',49,15,'n'],
+  ['kwhgen',52,15,'i'],['kwhproc',53,15,'i'],['kwhtc',54,15,'n'],['kwhsugar',55,15,'n'],['netkwh',56,15,'n'],
+  ['edl',58,15,'i'],['mw',59,15,'n'],['me',76,15,'n'],
+  ['turbidity',49,23,'n']
+];
+
 function extractRowItems(ws, items, colToday, colWeek, colPeriod, colTodate, colTarget){
   let out = {};
   items.forEach(it=>{
     out[it.key+'_today']  = cvn(ws,it.row,colToday);
     out[it.key+'_week']   = cvn(ws,it.row,colWeek);
     out[it.key+'_period'] = cvn(ws,it.row,colPeriod);
+    out[it.key+'_month']  = cvn(ws,it.row,colTodate+MONTH_OFF);
     out[it.key+'_todate'] = cvn(ws,it.row,colTodate);
     if(colTarget) out[it.key+'_target'] = cvs(ws,it.row,colTarget);
   });
@@ -2752,11 +2901,14 @@ function extractRowItems(ws, items, colToday, colWeek, colPeriod, colTodate, col
    (Refined sugar / Affination / Refinery แถว 150+) — แถวหน้า 1-2 เหมือนเดิมทุกแถว
    แทนที่จะแก้พิกัดทีละช่อง (เสี่ยงพลาดและอ่านไฟล์ฤดูก่อนไม่ได้) จะย้ายเซลล์ของ
    ฟอร์มใหม่กลับไปตำแหน่งฟอร์มเดิมก่อน แล้วใช้ตัวอ่านเดิมทั้งชุด
-   คอลัมน์ THIS MONTH ไม่ได้ขึ้นแดชบอร์ด แต่ยังอยู่ใน _raw (สำรองทั้งแผ่น)  */
+   คอลัมน์ THIS MONTH ย้ายไปไว้ที่ "คอลัมน์เสมือน" = คอลัมน์ To-date + 26
+   (G→AG, P→AO, Y→AW) ซึ่งฟอร์มเดิมไม่มีอะไรอยู่ — อ่านด้วย MONTH_OFF
+   ไฟล์ฤดูก่อนจึงได้ค่า month ว่าง ("—") โดยอัตโนมัติ                       */
+const MONTH_OFF = 26;
 const DAILY_V2_COLMAP = {
-  G:null, H:'G', I:'H',                                  // บล็อกซ้าย:  D E F [G=month] H I
-  J:'I', K:'J', L:'K', M:'L', N:'M', O:'N', P:null, Q:'O', R:'P',   // บล็อกกลาง
-  S:'Q', T:'R', U:'S', V:'T', W:'U', X:'V', Y:null, Z:'W', AA:'X'   // บล็อกขวา
+  G:'AG', H:'G', I:'H',                                  // บล็อกซ้าย:  D E F [G=month] H I
+  J:'I', K:'J', L:'K', M:'L', N:'M', O:'N', P:'AO', Q:'O', R:'P',   // บล็อกกลาง
+  S:'Q', T:'R', U:'S', V:'T', W:'U', X:'V', Y:'AW', Z:'W', AA:'X'   // บล็อกขวา
 };
 function isDailyV2(ws){
   const c = ws && ws['G5'];
@@ -2909,6 +3061,28 @@ function parseDailyExcel(wb, filename){
   Object.assign(result, extractRowItems(ws, BOIL_RIGHT_ITEMS, 12, 13, 14, 15, 16));
   Object.assign(result, extractRowItems(ws, PH_ITEMS,         12, 13, 14, 15, 16));
 
+  // ── หน้า 3 (ฟอร์ม 2026/27) — ไฟล์ฤดูก่อนไม่มีหน้านี้ ค่าจะว่าง ──
+  Object.assign(result, extractRowItems(ws, SUGAR3_ITEMS,   4,  5,  6,  7,  8));
+  Object.assign(result, extractRowItems(ws, AFFIN_ITEMS,    4,  5,  6,  7,  8));
+  Object.assign(result, extractRowItems(ws, REFINERY_ITEMS, 4,  5,  6,  7,  8));
+  Object.assign(result, extractRowItems(ws, BOIL3_ITEMS,    12, 13, 14, 15, 16));
+  Object.assign(result, extractRowItems(ws, RIGHT3_ITEMS,   20, 21, 22, 23, 24));
+  const v2 = isDailyV2(wsReal);
+  Object.assign(result, extractRowItems(ws,
+    DIFF_ITEMS.map(it => v2 ? it : Object.assign({}, it, {row: it.oldRow})), 20, 21, 22, 23, null));
+
+  // ── THIS MONTH ของฟิลด์หลัก ──
+  MONTH_FIELDS.forEach(([key, row, col, f]) => {
+    const c = col + MONTH_OFF;
+    result[key+'_month'] = f === 'i' ? fmtNum(cv(ws,row,c)) : f === '4' ? cvn4(ws,row,c) : cvn(ws,row,c);
+  });
+  if(waterUsedRow > 0)  result.waterused_month  = cvn(ws, waterUsedRow,  23+MONTH_OFF);
+  if(wasteWaterRow > 0) result.wastewater_month = cvn(ws, wasteWaterRow, 23+MONTH_OFF);
+  result.format = v2 ? '2026-27' : '2025-26';
+
+  // _raw ไว้ท้ายสุดเสมอ — ชีตใหม่สร้างคอลัมน์ตามลำดับฟิลด์ของแถวแรก ถ้า _raw อยู่กลาง
+  // คอลัมน์ปกติจะอยู่หลังมัน แล้วการโหลดแดชบอร์ดต้องอ่านก้อนสำรอง ~45 KB/แถวไปด้วยทุกครั้ง
+  const raw = result._raw; delete result._raw; result._raw = raw;
   return result;
 }
 
@@ -4510,17 +4684,18 @@ function renderSummaryNew(){
   // ใช้ค่าจาก D โดยตรง (week/period parse แล้วจาก Excel แต่ละ field)
   let params=[
     {id:'pCCS',  label:'CCS',         color:'#4F9DFF', unit:'',
-     vT:D.ccs_today,    vWk:D.ccs_week,    vPd:D.ccs_period,    vTd:D.ccs_todate,    vTgt:D.ccs_target},
+     vT:D.ccs_today,    vWk:D.ccs_week,    vPd:D.ccs_period,    vMo:D.ccs_month,    vTd:D.ccs_todate,    vTgt:D.ccs_target},
     {id:'pPurity',label:'% Purity',   color:'#10B981', unit:'%',
-     vT:D.purity_today, vWk:D.purity_week, vPd:D.purity_period, vTd:D.purity_todate, vTgt:D.purity_target},
+     vT:D.purity_today, vWk:D.purity_week, vPd:D.purity_period, vMo:D.purity_month, vTd:D.purity_todate, vTgt:D.purity_target},
     {id:'pYield', label:'% Yield CCS',color:'#F59E0B', unit:'%',
-     vT:D.pctccs_today, vWk:D.pctccs_week, vPd:D.pctccs_period, vTd:D.pctccs_todate, vTgt:D.pctccs_target},
+     vT:D.pctccs_today, vWk:D.pctccs_week, vPd:D.pctccs_period, vMo:D.pctccs_month, vTd:D.pctccs_todate, vTgt:D.pctccs_target},
     {id:'pME',    label:'% M.E.',     color:'#A855F7', unit:'%',
-     vT:D.me_today,     vWk:D.me_week,     vPd:D.me_period,     vTd:D.me_todate,     vTgt:D.me_target},
+     vT:D.me_today,     vWk:D.me_week,     vPd:D.me_period,     vMo:D.me_month,     vTd:D.me_todate,     vTgt:D.me_target},
   ].map(p=>({...p,
     sT:  p.vT  !=null&&p.vT  !==''?p.vT  :'—',
     sTgt:p.vTgt!=null&&p.vTgt!==''?p.vTgt:'—',
-    nT:pn(p.vT),nWk:pn(p.vWk),nPd:pn(p.vPd),nTd:pn(p.vTd),nTgt:pn(p.vTgt)
+    nT:pn(p.vT),nWk:pn(p.vWk),nPd:pn(p.vPd),nMo:pn(p.vMo),nTd:pn(p.vTd),nTgt:pn(p.vTgt),
+    hasMo: p.vMo!==undefined && p.vMo!==null && p.vMo!==''
   }));
 
   let isRange2 = currentMode === 'range';
@@ -4541,11 +4716,12 @@ function renderSummaryNew(){
     </div>`).join('');
 
   params.forEach(p=>{
-    let barLabels = isRange2 ? ['Week','Period','TD','Target'] : ['Today','Week','Period','TD','Target'];
-    let barData   = isRange2 ? [p.nWk,p.nPd,p.nTd,p.nTgt] : [p.nT,p.nWk,p.nPd,p.nTd,p.nTgt];
-    let barColors = isRange2
-      ? [p.color+'99',p.color+'77',p.color+'55','rgba(255,255,255,0.25)']
-      : [p.color+'EE',p.color+'99',p.color+'77',p.color+'55','rgba(255,255,255,0.25)'];
+    // Month แสดงเฉพาะวันที่มีค่า (ฟอร์ม 2026/27) — วันของฤดูก่อนไม่มีคอลัมน์นี้
+    let barLabels = ['Today','Week','Period'], barData = [p.nT,p.nWk,p.nPd];
+    let barColors = [p.color+'EE',p.color+'99',p.color+'77'];
+    if(p.hasMo){ barLabels.push('Month'); barData.push(p.nMo); barColors.push(p.color+'66'); }
+    barLabels.push('TD','Target'); barData.push(p.nTd,p.nTgt); barColors.push(p.color+'55','rgba(255,255,255,0.25)');
+    if(isRange2){ barLabels.shift(); barData.shift(); barColors.shift(); }
     makeChart('bar_'+p.id,'bar',{
       labels:barLabels,
       datasets:[{
@@ -4887,12 +5063,12 @@ function statusBadge(targetRaw, val){
 function renderItemTable(containerId, items){
   const dash = v => (v===undefined||v===''||v===null) ? '—' : v;
   let rows = items.map(it=>{
-    let hd = it.grp ? `<tr class="row-hl"><td colspan="7"><strong>${it.grp}</strong></td></tr>` : '';
-    let today=D[it.key+'_today'], week=D[it.key+'_week'], period=D[it.key+'_period'], todate=D[it.key+'_todate'], target=D[it.key+'_target'];
-    return `${hd}<tr><td style="text-align:left">${it.label}</td><td class="v">${dash(today)}</td><td class="v">${dash(week)}</td><td class="v">${dash(period)}</td><td class="v">${dash(todate)}</td><td>${dash(target)}</td><td>${statusBadge(target,todate)}</td></tr>`;
+    let hd = it.grp ? `<tr class="row-hl"><td colspan="8"><strong>${it.grp}</strong></td></tr>` : '';
+    let today=D[it.key+'_today'], week=D[it.key+'_week'], period=D[it.key+'_period'], month=D[it.key+'_month'], todate=D[it.key+'_todate'], target=D[it.key+'_target'];
+    return `${hd}<tr><td style="text-align:left">${it.label}</td><td class="v">${dash(today)}</td><td class="v">${dash(week)}</td><td class="v">${dash(period)}</td><td class="v">${dash(month)}</td><td class="v">${dash(todate)}</td><td>${dash(target)}</td><td>${statusBadge(target,todate)}</td></tr>`;
   }).join('');
   document.getElementById(containerId).innerHTML = `<div class="tbl-wrap"><table class="tbl">
-    <thead><tr><th style="text-align:left">รายการ</th><th>To-day</th><th>This Week</th><th>This Period</th><th>To-date</th><th>Target</th><th>Status</th></tr></thead>
+    <thead><tr><th style="text-align:left">รายการ</th><th>To-day</th><th>This Week</th><th>This Period</th><th>This Month</th><th>To-date</th><th>Target</th><th>Status</th></tr></thead>
     <tbody>${rows}</tbody></table></div>`;
 }
 function parseTargetNum(t){
@@ -4922,7 +5098,7 @@ function renderKpiCardRow(containerId, cards){
       <div class="stripe ${c.stripe}"></div>
       <div class="card-h"><div class="ico" style="background:${c.color}26"><i data-lucide="${c.icon}" style="width:16px;height:16px;color:${c.color}"></i></div>${c.label}</div>
       <div class="kpi-val" style="${bad?'color:var(--critical)':''}">${today!==undefined&&today!==''?today:'—'}<span class="kpi-unit"> ${c.unit}</span></div>
-      <div class="kpi-tags"><span class="tag td">Todate: ${todate!==undefined&&todate!==''?todate:'—'}</span>${targetRaw?`<span class="tag ${bad?'bad':'tgt'}">Target: ${targetRaw}</span>`:''}</div>
+      <div class="kpi-tags">${(D[c.key+'_month']!==undefined&&D[c.key+'_month']!=='')?`<span class="tag td">Month: ${D[c.key+'_month']}</span>`:''}<span class="tag td">Todate: ${todate!==undefined&&todate!==''?todate:'—'}</span>${targetRaw?`<span class="tag ${bad?'bad':'tgt'}">Target: ${targetRaw}</span>`:''}</div>
     </div>`;
   }).join('');
 }
@@ -4932,6 +5108,22 @@ function renderJuiceTab(){
   renderItemTable('phTable2', PH_ITEMS);
   renderKpiCardRow('fcKpiRow2', FC_KPI_CARDS);
   renderItemTable('fcTable2', FC_ITEMS);
+  // หน้า 3 มีเฉพาะฟอร์ม 2026/27 — วันของฤดูก่อนซ่อนทั้งส่วน
+  const p3 = D && D.format === '2026-27';
+  const wrap = document.getElementById('page3Wrap');
+  if(wrap) wrap.style.display = p3 ? '' : 'none';
+  if(p3){
+    renderItemTable('sugar3Table',   SUGAR3_ITEMS);
+    renderItemTable('boil3Table',    BOIL3_ITEMS);
+    renderItemTable('affinTable',    AFFIN_ITEMS);
+    renderItemTable('refineryTable', REFINERY_ITEMS);
+    renderItemTable('right3Table',   RIGHT3_ITEMS);
+  }
+  // Diff Stock: ข้อมูลฤดูก่อนที่อัปไปแล้วไม่มีฟิลด์นี้ (เพิ่งเริ่มเก็บ) — ซ่อนถ้าว่าง
+  const hasDiff = D && DIFF_ITEMS.some(it => D[it.key+'_todate'] !== undefined && D[it.key+'_todate'] !== '');
+  const dWrap = document.getElementById('diffWrap');
+  if(dWrap) dWrap.style.display = hasDiff ? '' : 'none';
+  if(hasDiff) renderItemTable('diffTable', DIFF_ITEMS);
 }
 function renderJuiceTabCharts(){
   let sortedD = dailyData.slice().sort((a,b)=>(a.fileDate||'').localeCompare(b.fileDate||'')).filter(d=>(d.fileDate||'')<=(D&&D.fileDate||''));
