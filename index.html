@@ -4161,7 +4161,14 @@ function warmFetchSheet(){
     const c = loadSheetCache();
     const fresh = c && c.ts && (Date.now() - c.ts) < 6*60*60*1000;
     const last = (fresh && c.daily && c.daily.length) ? c.daily[c.daily.length-1].fileDate : '';
-    if(last){ mode = 'delta'; url = API_URL + '?action=getSince&after=' + last; }
+    /* ขอย้อน 7 วันจากวันล่าสุดเสมอ — ไฟล์ revise (r1/r2) เขียนทับวันเก่า
+       ถ้าขอแค่ "ใหม่กว่าวันล่าสุด" ค่าที่แก้จะไม่มาถึงเครื่องที่มี cache อยู่แล้ว */
+    if(last){
+      const d0 = dateCodeToDate(last);
+      let after = last;
+      if(d0){ d0.setDate(d0.getDate() - 7); after = dateToCode(d0); }
+      mode = 'delta'; url = API_URL + '?action=getSince&after=' + after;
+    }
   } catch(e){}
   warmDataPromise = fetchWithTimeout(url, null, 55000)
     .then(r => r.json())
