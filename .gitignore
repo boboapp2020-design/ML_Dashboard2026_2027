@@ -3,6 +3,8 @@
 
 !.gitignore
 !index.html
+!manifest.webmanifest
+!sw.js
 !assets/
 !assets/*.jpg
 !assets/*.png

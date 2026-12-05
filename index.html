@@ -4,6 +4,15 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Mitr Lao Sugar - Production Dashboard</title>
+<!-- แอปบนมือถือ (PWA): ติดตั้งลงหน้าจอได้ เปิดตรงเข้า Dashboard -->
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0D47A1">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="ML Dashboard">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="assets/app-icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <!-- warm up the Apps Script connection early so the data fetch skips DNS+TLS -->
@@ -373,6 +382,15 @@ body.dashboard-bg #trendOverlay .gauge-l { color:#7b8fa3; }
 /* ═══════════ RESPONSIVE: MOBILE / TABLET ═══════════ */
 html, body { max-width:100%; overflow-x:hidden; }
 .hide-mobile { display:inline; }
+/* โหมดแอป: เปิดเฉพาะ Dashboard — ไม่มีปุ่มกลับหน้าแรก (หน้าแรกมีอัปโหลด) */
+body.app-mode #btnGoHome { display:none !important; }
+.install-app { margin:22px auto 0; text-align:center; font-family:'Kanit',sans-serif; }
+.install-app button { display:inline-flex; align-items:center; gap:8px; padding:10px 20px; border-radius:24px;
+  border:1px solid rgba(21,101,192,.35); background:#fff; color:#0D47A1; font:600 14px 'Kanit',sans-serif;
+  cursor:pointer; box-shadow:0 4px 14px rgba(13,71,161,.12); }
+.install-app button:hover { background:#f5f8ff; }
+.install-app .ia-hint { margin-top:8px; font-size:12.5px; color:#5b6f8a; line-height:1.7; }
+body.app-mode .install-app { display:none; }
 
 @media(max-width:900px){
   .header { height:auto; min-height:64px; flex-wrap:wrap; padding:10px 14px; gap:8px; }
@@ -1484,6 +1502,10 @@ body.upload-bg .upload-item .ui-status.loading { color:#79c3ff; }
         <p>คู่มือทำความเข้าใจค่าพารามิเตอร์<br>ในรายงาน แบ่งตามแผนกอย่างละเอียด</p>
         <span class="hc-badge">เปิดคู่มือ</span>
       </div>
+    </div>
+    <div class="install-app" id="installApp" style="display:none">
+      <button type="button" onclick="installApp()"><i data-lucide="smartphone" style="width:16px;height:16px"></i> ติดตั้งแอป Dashboard บนมือถือ</button>
+      <div class="ia-hint" id="installHint"></div>
     </div>
   </div>
 </div>
@@ -6443,7 +6465,13 @@ function initIcons(){
 document.addEventListener('DOMContentLoaded',function(){
   purgeLegacyStoredFiles(); // คืนพื้นที่จากเวอร์ชันเก่าที่เคยเก็บไฟล์ Excel ไว้
   document.querySelectorAll('.season-label').forEach(el=>{ el.textContent = SEASON.label; });
-  try { goHome(); } catch(e){}
+  if(APP_MODE){
+    document.body.classList.add('app-mode');
+    try { goViewDashboard(); } catch(e){ try { goHome(); } catch(_){} }
+  } else {
+    try { goHome(); } catch(e){}
+  }
+  setupInstallButton();
   initIcons();
   warmFetchSheet(); // เผื่อกรณี warm fetch ตอน parse ถูกใช้ไปแล้ว
   if(location.hash === '#backfill') bfOpen(); // เครื่องมือแอดมิน ไม่มีลิงก์จากหน้าปกติ
@@ -6452,6 +6480,41 @@ document.addEventListener('DOMContentLoaded',function(){
 window.addEventListener('hashchange', function(){
   if(location.hash === '#backfill') bfOpen();
 });
+/* ── แอปบนมือถือ (PWA) ─────────────────────────────────────────
+   เปิดจากไอคอนบนหน้าจอ (?app=1 หรือ standalone) → เข้า Dashboard ตรง ไม่ผ่านหน้าอัปโหลด */
+var APP_MODE = /[?&]app=1\b/.test(location.search) ||
+  (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+let __installEvt = null;
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault(); __installEvt = e; setupInstallButton();
+});
+window.addEventListener('appinstalled', () => {
+  __installEvt = null;
+  const w = document.getElementById('installApp'); if(w) w.style.display = 'none';
+});
+function isIOS(){ return /iphone|ipad|ipod/i.test(navigator.userAgent) ||
+  (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
+function setupInstallButton(){
+  const w = document.getElementById('installApp');
+  if(!w || APP_MODE) return;
+  const mobile = /android|iphone|ipad|ipod|mobile/i.test(navigator.userAgent) || isIOS();
+  w.style.display = (__installEvt || mobile) ? '' : 'none';
+}
+async function installApp(){
+  const hint = document.getElementById('installHint');
+  if(__installEvt){
+    __installEvt.prompt();
+    try { await __installEvt.userChoice; } catch(e){}
+    __installEvt = null;
+    return;
+  }
+  hint.innerHTML = isIOS()
+    ? 'iPhone/iPad: เปิดหน้านี้ใน <b>Safari</b> → กดปุ่ม <b>แชร์</b> (สี่เหลี่ยมมีลูกศรขึ้น) → <b>เพิ่มไปยังหน้าจอโฮม</b>'
+    : 'Android: กดเมนู <b>⋮</b> ของ Chrome → <b>ติดตั้งแอป</b> หรือ <b>เพิ่มลงในหน้าจอหลัก</b>';
+}
+if('serviceWorker' in navigator && location.protocol !== 'file:'){
+  window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(()=>{}); });
+}
 // กันเหนียวอีกชั้น: เผื่อเหตุการณ์ DOMContentLoaded มีปัญหา หรือ handler ตายกลางทาง
 window.addEventListener('load', initIcons);
 </script>
