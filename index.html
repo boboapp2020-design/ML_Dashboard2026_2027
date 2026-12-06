@@ -391,6 +391,45 @@ body.app-mode #btnGoHome { display:none !important; }
 .install-app button:hover { background:#f5f8ff; }
 .install-app .ia-hint { margin-top:8px; font-size:12.5px; color:#5b6f8a; line-height:1.7; }
 body.app-mode .install-app { display:none; }
+.tab-short { display:none; }
+
+/* ═══ มือถือ (≤640px): แถบเมนูล่าง + ตารางเป็นการ์ด + KPI กระชับ ═══ */
+@media (max-width:640px){
+  #dashboardPanel { padding-bottom:calc(68px + env(safe-area-inset-bottom)); }
+  .tab-nav, body.dashboard-bg .tab-nav {
+    position:fixed; left:0; right:0; bottom:0; z-index:900;
+    padding:0 0 env(safe-area-inset-bottom); gap:0;
+    background:rgba(10,28,58,0.96); border-bottom:none;
+    border-top:1px solid rgba(255,255,255,0.14);
+    box-shadow:0 -4px 18px rgba(0,0,0,0.35);
+  }
+  .tab-btn { flex:1 0 54px; flex-direction:column; justify-content:center; gap:3px;
+    padding:8px 2px 7px; font-size:10px; line-height:1.1;
+    border-bottom:none; border-top:3px solid transparent; }
+  .tab-btn.active, body.dashboard-bg .tab-btn.active { border-top-color:#42A5F5; background:rgba(66,165,245,0.12); }
+  .tab-btn i, .tab-btn svg { width:20px; height:20px; }
+  .tab-full { display:none; }
+  .tab-short { display:inline; }
+
+  /* KPI: ตัวเลขไม่ล้นการ์ด */
+  .kpi .card-h { font-size:11.5px; gap:6px; }
+  .kpi .card-h .ico { width:24px; height:24px; }
+  .kpi-val { font-size:clamp(16px, 5vw, 24px); letter-spacing:-0.3px; line-height:1.15; }
+  .kpi-unit { display:inline-block; white-space:nowrap; }
+  .kpi-tags .tag { font-size:10px; padding:2px 6px; }
+
+  /* ตารางตัวเลข → การ์ด: ชื่อรายการบรรทัดบน, ค่าแต่ละคอลัมน์เรียงข้างล่าง */
+  .tbl.tbl-cards thead { display:none; }
+  .tbl.tbl-cards, .tbl.tbl-cards tbody, .tbl.tbl-cards tfoot { display:block; width:100%; }
+  .tbl.tbl-cards tr { display:flex; flex-wrap:wrap; align-items:flex-start;
+    padding:10px 12px; border-bottom:1px solid rgba(255,255,255,0.08); }
+  .tbl.tbl-cards td { flex:1 1 0; min-width:0; border:none !important; padding:2px 3px !important;
+    text-align:center; background:none !important; font-size:12.5px; }
+  .tbl.tbl-cards td:first-child { flex-basis:100%; text-align:left; font-weight:600; padding-bottom:6px !important; font-size:13px; }
+  .tbl.tbl-cards td:not(:first-child)::before { content:attr(data-label); display:block;
+    font-size:10px; font-weight:400; opacity:0.55; margin-bottom:1px; white-space:nowrap; }
+  .tbl.tbl-cards td[colspan] { flex-basis:100%; }
+}
 /* ตารางสาเหตุหยุดหีบ: จอกว้างเว้นช่องสาเหตุ, จอมือถือแสดงเป็นการ์ดทีละรายการ */
 .causes-tbl .cz-cause { padding-left:200px !important; }
 @media (max-width:760px){
@@ -2044,13 +2083,13 @@ body.upload-bg .upload-item .ui-status.loading { color:#79c3ff; }
 
 <!-- TABS -->
 <div class="tab-nav" id="tabNav">
-  <button class="tab-btn active" data-tab="summary"><i data-lucide="layout-dashboard"></i> สรุปภาพรวม</button>
-  <button class="tab-btn" data-tab="cane"><i data-lucide="sprout"></i> อ้อยและน้ำตาล</button>
-  <button class="tab-btn" data-tab="recovery"><i data-lucide="scale"></i> Balance & Recovery</button>
-  <button class="tab-btn" data-tab="juice"><i data-lucide="flask-conical"></i> คุณภาพกระบวนการ</button>
-  <button class="tab-btn" data-tab="steam"><i data-lucide="zap"></i> ไอน้ำและไฟฟ้า</button>
-  <button class="tab-btn" data-tab="water"><i data-lucide="droplets"></i> คุณภาพน้ำ & เคมี</button>
-  <button class="tab-btn" data-tab="stop"><i data-lucide="alarm-clock-off"></i> การหยุดหีบ</button>
+  <button class="tab-btn active" data-tab="summary"><i data-lucide="layout-dashboard"></i> <span class="tab-full">สรุปภาพรวม</span><span class="tab-short">สรุป</span></button>
+  <button class="tab-btn" data-tab="cane"><i data-lucide="sprout"></i> <span class="tab-full">อ้อยและน้ำตาล</span><span class="tab-short">อ้อย</span></button>
+  <button class="tab-btn" data-tab="recovery"><i data-lucide="scale"></i> <span class="tab-full">Balance & Recovery</span><span class="tab-short">Balance</span></button>
+  <button class="tab-btn" data-tab="juice"><i data-lucide="flask-conical"></i> <span class="tab-full">คุณภาพกระบวนการ</span><span class="tab-short">กระบวนการ</span></button>
+  <button class="tab-btn" data-tab="steam"><i data-lucide="zap"></i> <span class="tab-full">ไอน้ำและไฟฟ้า</span><span class="tab-short">ไอน้ำ/ไฟ</span></button>
+  <button class="tab-btn" data-tab="water"><i data-lucide="droplets"></i> <span class="tab-full">คุณภาพน้ำ & เคมี</span><span class="tab-short">น้ำ/เคมี</span></button>
+  <button class="tab-btn" data-tab="stop"><i data-lucide="alarm-clock-off"></i> <span class="tab-full">การหยุดหีบ</span><span class="tab-short">หยุดหีบ</span></button>
 </div>
 
 <!-- TAB: SUMMARY -->
@@ -4334,7 +4373,7 @@ function showToast(msg){
   if(!t){
     t = document.createElement('div');
     t.id = 'mlToast';
-    t.style.cssText = 'position:fixed;bottom:24px;left:50%;transform:translateX(-50%);z-index:9999;'+
+    t.style.cssText = 'position:fixed;bottom:'+(innerWidth<=640?'88px':'24px')+';left:50%;transform:translateX(-50%);z-index:9999;'+
       'background:#1565C0;color:#fff;font-family:Kanit,sans-serif;font-size:13.5px;'+
       'padding:11px 22px;border-radius:24px;box-shadow:0 6px 22px rgba(0,0,0,0.35);'+
       'opacity:0;transition:opacity .3s,transform .3s;pointer-events:none;';
@@ -4449,6 +4488,7 @@ function showDashboard(){
       document.querySelectorAll('.tab-content').forEach(x=>x.classList.remove('active'));
       this.classList.add('active');
       document.getElementById('tab-'+this.dataset.tab).classList.add('active');
+      if(window.innerWidth<=640) window.scrollTo(0,0);   // มือถือ: แถบเมนูอยู่ล่าง → เปิดแท็บใหม่ให้เริ่มจากบนสุด
       renderCharts();
       renderStopCharts();
     };
@@ -6395,7 +6435,7 @@ function toggleStopGroup(groupId){
   let rows = document.querySelectorAll('.stop-child-'+groupId);
   let btn  = document.querySelector('.stop-expand[onclick*="'+groupId+'"]');
   let open = rows.length>0 && rows[0].style.display!=='none';
-  rows.forEach(r=>r.style.display=open?'none':'table-row');
+  rows.forEach(r=>r.style.display=open?'none':'');
   if(btn) btn.classList.toggle('open',!open);
 }
 
@@ -6507,6 +6547,33 @@ window.addEventListener('appinstalled', () => {
   __installEvt = null;
   const w = document.getElementById('installApp'); if(w) w.style.display = 'none';
 });
+/* ตารางตัวเลขใน Dashboard: ติด data-label (ชื่อหัวคอลัมน์) ให้ทุกช่อง เพื่อให้มือถือแสดงเป็นการ์ดได้
+   (CSS ใช้เฉพาะจอ ≤640px; บน PC ยังเป็นตารางเหมือนเดิม) */
+function labelDashTables(){
+  document.querySelectorAll('#dashboardPanel table.tbl:not(.causes-tbl)').forEach(tbl=>{
+    const heads=[...tbl.querySelectorAll('thead tr:last-child th')].flatMap(th=>
+      Array(th.colSpan||1).fill(th.textContent.trim()));
+    if(!heads.length) return;
+    tbl.classList.add('tbl-cards');
+    tbl.querySelectorAll('tbody tr, tfoot tr').forEach(tr=>{
+      let col=0;
+      [...tr.children].forEach(td=>{
+        if(!td.hasAttribute('data-label')) td.setAttribute('data-label', heads[col]||'');
+        col+=td.colSpan||1;
+      });
+    });
+  });
+}
+(function(){
+  let pending=false;
+  const run=()=>{ pending=false; labelDashTables(); };
+  document.addEventListener('DOMContentLoaded', ()=>{
+    const root=document.getElementById('dashboardPanel'); if(!root) return;
+    new MutationObserver(()=>{ if(!pending){ pending=true; requestAnimationFrame(run); } })
+      .observe(root,{childList:true, subtree:true});
+    run();
+  });
+})();
 function isIOS(){ return /iphone|ipad|ipod/i.test(navigator.userAgent) ||
   (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
 function setupInstallButton(){
