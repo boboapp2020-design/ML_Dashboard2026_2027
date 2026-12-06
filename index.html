@@ -393,6 +393,59 @@ body.app-mode #btnGoHome { display:none !important; }
 body.app-mode .install-app { display:none; }
 .tab-short { display:none; }
 
+/* ═══ ภาพรวมคุณภาพกระบวนการ (pq-) ═══ */
+.pq-status { display:flex; gap:18px; align-items:center; flex-wrap:wrap; }
+.pq-score { font-family:'Kanit'; font-size:34px; font-weight:700; color:#fff; line-height:1; }
+.pq-score small { font-size:15px; font-weight:400; color:rgba(255,255,255,0.6); }
+.pq-scorebar { flex:1 1 200px; }
+.pq-scorebar .lbl { font-family:'Kanit'; font-size:12.5px; color:rgba(255,255,255,0.7); margin-bottom:6px; }
+.pq-scorebar .bar { height:10px; border-radius:6px; background:rgba(239,68,68,0.55); overflow:hidden; }
+.pq-scorebar .bar i { display:block; height:100%; background:#22C55E; border-radius:6px 0 0 6px; }
+.pq-chips { display:flex; flex-wrap:wrap; gap:6px; margin-top:12px; }
+.pq-chip { font-family:'Kanit'; font-size:12px; padding:4px 10px; border-radius:14px;
+  background:rgba(239,68,68,0.16); border:1px solid rgba(239,68,68,0.4); color:#ffb4b4; }
+.pq-chip b { color:#fff; font-weight:600; }
+.pq-chip.pq-more { cursor:pointer; background:rgba(66,165,245,0.18); border-color:rgba(66,165,245,0.5); color:#cfe6ff; }
+.pq-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; }
+.pq-card { padding:14px 14px 10px; border-left:4px solid #22C55E !important; cursor:pointer; }
+.pq-card.bad { border-left-color:#EF4444 !important; }
+.pq-card.na { border-left-color:rgba(255,255,255,0.25) !important; }
+.pq-card .t { font-family:'Kanit'; font-size:12.5px; color:rgba(255,255,255,0.75); line-height:1.25; min-height:31px; }
+.pq-card .v { font-family:'Kanit'; font-size:26px; font-weight:700; color:#fff; line-height:1.15; margin-top:4px; }
+.pq-card.bad .v { color:#ff8a8a; }
+.pq-card .v small { font-size:12px; font-weight:400; color:rgba(255,255,255,0.5); margin-left:3px; }
+.pq-card .s { font-size:11px; color:rgba(255,255,255,0.55); margin-top:2px; font-family:'Kanit'; }
+.pq-card svg { display:block; width:100%; height:34px; margin-top:6px; overflow:visible; }
+.pq-bul { display:grid; grid-template-columns:minmax(120px,190px) 1fr 64px; gap:10px; align-items:center; padding:7px 0;
+  border-bottom:1px solid rgba(255,255,255,0.06); font-family:'Kanit'; }
+.pq-bul:last-child { border-bottom:none; }
+.pq-bul .n { font-size:12.5px; color:rgba(255,255,255,0.8); }
+.pq-bul .n small { display:block; font-size:10.5px; color:rgba(255,255,255,0.45); }
+.pq-bul .val { text-align:right; font-weight:700; font-size:14px; color:#7ed87e; }
+.pq-bul.bad .val { color:#ff8a8a; }
+.pq-track { position:relative; height:16px; border-radius:4px; background:rgba(255,255,255,0.08); }
+.pq-track .ok { position:absolute; top:0; bottom:0; background:rgba(34,197,94,0.32); border-radius:4px; }
+.pq-track .td { position:absolute; top:-3px; bottom:-3px; width:2px; background:rgba(255,255,255,0.75); }
+.pq-track .now { position:absolute; top:50%; width:12px; height:12px; margin:-6px 0 0 -6px; border-radius:50%;
+  background:#22C55E; border:2px solid #fff; }
+.pq-bul.bad .pq-track .now { background:#EF4444; }
+.pq-legend { display:flex; gap:14px; flex-wrap:wrap; font-family:'Kanit'; font-size:11px; color:rgba(255,255,255,0.55); margin-top:8px; }
+.pq-legend span::before { content:''; display:inline-block; vertical-align:-1px; margin-right:5px; }
+.pq-legend .l1::before { width:14px; height:9px; background:rgba(34,197,94,0.4); border-radius:2px; }
+.pq-legend .l2::before { width:9px; height:9px; border-radius:50%; background:#22C55E; border:1.5px solid #fff; }
+.pq-legend .l3::before { width:2px; height:11px; background:rgba(255,255,255,0.75); }
+.pq-toggle { display:block; width:100%; margin:18px 0 6px; padding:12px; border-radius:12px; cursor:pointer;
+  font-family:'Kanit'; font-size:14px; color:#cfe6ff; background:rgba(66,165,245,0.12); border:1px dashed rgba(66,165,245,0.5); }
+.pq-toggle:hover { background:rgba(66,165,245,0.2); }
+@media (max-width:1100px){ .pq-grid { grid-template-columns:repeat(2,1fr); } }
+@media (max-width:640px){
+  .pq-grid { gap:10px; }
+  .pq-card .v { font-size:22px; }
+  .pq-bul { grid-template-columns:1fr 54px; row-gap:4px; }
+  .pq-bul .n { grid-column:1 / -1; }
+  .pq-score { font-size:28px; }
+}
+
 /* ═══ มือถือ (≤640px): แถบเมนูล่าง + ตารางเป็นการ์ด + KPI กระชับ ═══ */
 @media (max-width:640px){
   #dashboardPanel { padding-bottom:calc(68px + env(safe-area-inset-bottom)); }
@@ -2188,6 +2241,10 @@ body.upload-bg .upload-item .ui-status.loading { color:#79c3ff; }
 
 <!-- TAB: JUICE & PROCESS -->
 <div id="tab-juice" class="tab-content">
+  <!-- ภาพรวมแบบย่อ: ค่าที่หลุดเป้าก่อน → ค่าหลักพร้อมแนวโน้ม → กราฟ Purity / pH · ตารางเต็มซ่อนไว้ด้านล่าง -->
+  <div id="pqOverview"></div>
+  <button class="pq-toggle" id="pqToggle" onclick="togglePqDetail()"></button>
+  <div id="pqDetail" style="display:none">
   <div class="sec"><div class="dot"></div>Milling House</div>
   <div class="g g5" style="margin-bottom:14px" id="millKpiRow"></div>
   <div class="g g2" style="margin-bottom:14px">
@@ -2231,6 +2288,7 @@ body.upload-bg .upload-item .ui-status.loading { color:#79c3ff; }
     <div class="sec"><div class="dot"></div>Diff Stock</div>
     <div class="card" style="overflow-x:auto" id="diffTable"></div>
   </div>
+  </div><!-- /pqDetail -->
 </div>
 
 <!-- TAB: STEAM -->
@@ -5189,7 +5247,164 @@ function renderKpiCardRow(containerId, cards){
     </div>`;
   }).join('');
 }
+/* ═══ ภาพรวมคุณภาพกระบวนการ ═══
+   แนวคิด (Tufte / Stephen Few): โชว์ "ข้อยกเว้น" ก่อน (ค่าที่หลุดเป้า), ค่าหลักไม่กี่ตัวพร้อมเส้นแนวโน้มเล็ก
+   (sparkline), เทียบเป้าด้วย bullet graph แทนตาราง, รายละเอียดทั้งหมดซ่อนไว้กดดูเมื่อต้องการ */
+const PQ_KEY_CARDS = [
+  {key:'tcph',         label:'อัตราหีบ (ตันอ้อย/ชม.)',      unit:'',  dir:'min'},
+  {key:'extpol',       label:'Extraction % Pol in Cane',     unit:'%'},
+  {key:'moistbag',     label:'ความชื้นชานอ้อย',               unit:'%'},
+  {key:'prepidx',      label:'Preparation Index',            unit:'%'},
+  {key:'cmol3_purity', label:'Purity กากน้ำตาล (C-Mol)',      unit:''},
+  {key:'vhpmol2_pdrop',label:'Purity Drop VHP',              unit:''},
+  {key:'ph_clar',      label:'pH น้ำอ้อยใส',                  unit:''},
+  {key:'fc_pol',       label:'Pol % กากตะกอน',               unit:'%'}
+];
+const PQ_PH_ROWS = [
+  ['ph_first','น้ำอ้อยหีบแรก'],['ph_mixed','น้ำอ้อยรวม'],['ph_limed','น้ำอ้อยเติมปูน'],
+  ['ph_clar','น้ำอ้อยใส'],['ph_mud','น้ำกรองตะกอน'],['ph_syrup','น้ำเชื่อมดิบ']
+];
+let _pqDetailOpen = false;
+function togglePqDetail(){
+  _pqDetailOpen = !_pqDetailOpen;
+  document.getElementById('pqDetail').style.display = _pqDetailOpen ? '' : 'none';
+  pqToggleLabel();
+  if(_pqDetailOpen){ try{ renderJuiceTabCharts(); }catch(e){} }
+}
+function pqToggleLabel(n){
+  const b = document.getElementById('pqToggle'); if(!b) return;
+  if(n !== undefined) b.dataset.n = n;
+  b.textContent = _pqDetailOpen ? '▲ ซ่อนตารางละเอียด' : '▼ ดูตารางละเอียดทั้งหมด (' + (b.dataset.n||'') + ' ค่า)';
+}
+function pqNum(v){ if(v===undefined||v===null||v==='') return null; const n = pn(v); return isFinite(n) ? n : null; }
+// แปลงเป้าเป็นช่วง {lo,hi}: "84-89" | ">93" | "<33" | ตัวเลขเปล่า (ใช้ dir บอกทิศ)
+function pqRange(t, dir){
+  if(t===undefined||t===null) return null;
+  const s = String(t).replace(/,/g,'').trim(); let m;
+  if((m = s.match(/^(-?\d+(?:\.\d+)?)\s*-\s*(-?\d+(?:\.\d+)?)$/))) return {lo:+m[1], hi:+m[2]};
+  if((m = s.match(/^>=?\s*(-?\d+(?:\.\d+)?)/))) return {lo:+m[1], hi:null};
+  if((m = s.match(/^<=?\s*(-?\d+(?:\.\d+)?)/))) return {lo:null, hi:+m[1]};
+  if(dir && (m = s.match(/^(-?\d+(?:\.\d+)?)$/))) return dir==='min' ? {lo:+m[1], hi:null} : {lo:null, hi:+m[1]};
+  return null;
+}
+function pqPass(r, v){ if(!r || v===null) return null; return (r.lo===null || v>=r.lo) && (r.hi===null || v<=r.hi); }
+function pqTargetTxt(r){ if(!r) return ''; if(r.lo!==null && r.hi!==null) return r.lo+'–'+r.hi; return r.lo!==null ? '≥ '+r.lo : '≤ '+r.hi; }
+function pqSpark(key, r){
+  const days = dailyData.slice().sort((a,b)=>(a.fileDate||'').localeCompare(b.fileDate||''))
+    .filter(d=>(d.fileDate||'') <= (D&&D.fileDate||''));
+  const vals = days.map(d=>pqNum(d[key+'_today'])).map(v=> v===0 ? null : v);
+  const pts = vals.map((v,i)=>[i,v]).filter(p=>p[1]!==null);
+  if(pts.length < 2) return '<svg viewBox="0 0 120 34"></svg>';
+  let ys = pts.map(p=>p[1]); if(r){ if(r.lo!==null) ys.push(r.lo); if(r.hi!==null) ys.push(r.hi); }
+  let mn = Math.min(...ys), mx = Math.max(...ys); if(mx===mn){ mx+=1; mn-=1; }
+  const X = i => vals.length===1 ? 60 : i/(vals.length-1)*120, Y = v => 31 - (v-mn)/(mx-mn)*28;
+  let band = '';
+  if(r){
+    const top = r.hi!==null ? Y(r.hi) : 3, bot = r.lo!==null ? Y(r.lo) : 31;
+    band = `<rect x="0" y="${top.toFixed(1)}" width="120" height="${Math.max(bot-top,0.8).toFixed(1)}" fill="rgba(34,197,94,0.16)"/>`;
+  }
+  const line = pts.map(p=>X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1)).join(' ');
+  const last = pts[pts.length-1], ok = pqPass(r, last[1]);
+  return `<svg viewBox="0 0 120 34" preserveAspectRatio="none">${band}
+    <polyline points="${line}" fill="none" stroke="rgba(160,205,255,0.9)" stroke-width="1.6" vector-effect="non-scaling-stroke"/>
+    <circle cx="${X(last[0]).toFixed(1)}" cy="${Y(last[1]).toFixed(1)}" r="2.6" fill="${ok===false?'#EF4444':'#22C55E'}"/></svg>`;
+}
+function pqBullet(key, name, sub){
+  const r = pqRange(D[key+'_target']), v = pqNum(D[key+'_today']), td = pqNum(D[key+'_todate']);
+  if(v===null || v===0) return '';
+  let pts = [v]; if(td) pts.push(td); if(r){ if(r.lo!==null) pts.push(r.lo); if(r.hi!==null) pts.push(r.hi); }
+  let mn = Math.min(...pts), mx = Math.max(...pts), pad = Math.max((mx-mn)*0.35, Math.abs(mx)*0.03, 0.2);
+  mn -= pad; mx += pad;
+  const P = x => ((x-mn)/(mx-mn)*100).toFixed(1)+'%';
+  const okL = r && r.lo!==null ? (r.lo-mn)/(mx-mn)*100 : 0, okR = r && r.hi!==null ? (r.hi-mn)/(mx-mn)*100 : 100;
+  const ok = pqPass(r, v);
+  return `<div class="pq-bul${ok===false?' bad':''}">
+    <div class="n">${name}<small>${[sub, r?'เป้า '+pqTargetTxt(r):''].filter(Boolean).join(' · ')}</small></div>
+    <div class="pq-track">${r?`<div class="ok" style="left:${okL.toFixed(1)}%;width:${(okR-okL).toFixed(1)}%"></div>`:''}
+      ${td?`<div class="td" style="left:${P(td)}" title="To-date ${td}"></div>`:''}
+      <div class="now" style="left:${P(v)}" title="วันนี้ ${v}"></div></div>
+    <div class="val">${D[key+'_today']}</div></div>`;
+}
+function renderProcessOverview(){
+  const el = document.getElementById('pqOverview'); if(!el || !D) return;
+  // 1) ทุกค่าที่มีเป้า + มีค่าวันนี้ → ผ่าน/ไม่ผ่าน
+  const groups = [[MILL_KPI_CARDS,'Milling'],[BOIL_LEFT_ITEMS],[BOIL_RIGHT_ITEMS],[PH_ITEMS],[FC_ITEMS,'Filter Cake'],
+                  [SUGAR3_ITEMS],[BOIL3_ITEMS],[AFFIN_ITEMS],[REFINERY_ITEMS],[RIGHT3_ITEMS]];
+  let checked = 0, fails = [], total = 0;
+  groups.forEach(([items, fixed])=>{
+    let grp = fixed || '';
+    items.forEach(it=>{
+      if(it.grp) grp = it.grp;
+      const v = pqNum(D[it.key+'_today']);
+      if(v!==null && v!==0) total++;
+      const r = pqRange(D[it.key+'_target']);
+      if(!r || v===null || v===0) return;
+      checked++;
+      if(!pqPass(r, v)) fails.push({grp, label:it.label, v:D[it.key+'_today'], t:pqTargetTxt(r)});
+    });
+  });
+  const pass = checked - fails.length, pct = checked ? pass/checked*100 : 0;
+  const shortGrp = g => String(g).replace(/\s+-\s+/g,'-').trim();
+  const SHOW = 6;
+  const chips = fails.map((f,i)=>`<span class="pq-chip"${i>=SHOW?' data-more style="display:none"':''}>${shortGrp(f.grp)} ${f.label} <b>${f.v}</b> · เป้า ${f.t}</span>`).join('')
+    + (fails.length>SHOW ? `<span class="pq-chip pq-more" onclick="this.parentNode.querySelectorAll('[data-more]').forEach(x=>x.style.display='');this.remove()">+ ดูอีก ${fails.length-SHOW} ค่า</span>` : '');
+
+  // 2) การ์ดค่าหลัก + sparkline
+  const cards = PQ_KEY_CARDS.map(c=>{
+    const r = pqRange(D[c.key+'_target'], c.dir), v = pqNum(D[c.key+'_today']);
+    const ok = (v===null||v===0) ? null : pqPass(r, v);
+    const cls = ok===false ? ' bad' : ok===null ? ' na' : '';
+    return `<div class="card pq-card${cls}" onclick="openTrendModal('${c.key}','${c.label}','${c.unit}','#4F9DFF','${r&&r.lo!==null?r.lo:(r&&r.hi!==null?r.hi:'')}','','daily')">
+      <div class="t">${c.label}</div>
+      <div class="v">${(v===null||v===0)?'—':D[c.key+'_today']}<small>${c.unit}</small></div>
+      <div class="s">${r?'เป้า '+pqTargetTxt(r):'&nbsp;'} · สะสม ${D[c.key+'_todate']||'—'}</div>
+      ${pqSpark(c.key, r)}</div>`;
+  }).join('');
+
+  // 4) pH ตลอดสาย
+  const phRows = PQ_PH_ROWS.map(([k,n])=>pqBullet(k,n)).join('');
+
+  el.innerHTML = `
+    <div class="sec"><div class="dot"></div>ผลเทียบเป้าหมาย (วันนี้)</div>
+    <div class="card">
+      <div class="pq-status">
+        <div class="pq-score">${pass}<small> / ${checked} ค่า</small></div>
+        <div class="pq-scorebar"><div class="lbl">${fails.length? 'ผ่านเป้า '+pct.toFixed(0)+'% · หลุดเป้า '+fails.length+' ค่า (แสดงด้านล่าง)' : 'ทุกค่าที่มีเป้าอยู่ในเกณฑ์'}</div>
+          <div class="bar"><i style="width:${pct.toFixed(1)}%"></i></div></div>
+      </div>
+      ${chips?`<div class="pq-chips">${chips}</div>`:''}
+    </div>
+    <div class="sec" style="margin-top:18px"><div class="dot"></div>ค่าหลัก + แนวโน้ม</div>
+    <div class="pq-grid">${cards}</div>
+    <div class="pq-legend" style="margin-top:6px"><span class="l1">ช่วงเป้าหมาย</span><span>เส้น = ค่ารายวันทั้งฤดู · จุดท้าย = วันนี้ · กดการ์ดเพื่อดูกราฟใหญ่</span></div>
+    <div class="g g2" style="margin-top:18px">
+      <div class="card"><div class="card-h"><i data-lucide="flask-conical" style="width:16px;height:16px;color:#A855F7"></i> Purity: Massecuite → Molasses (วันนี้)</div>
+        <div class="ch h280"><canvas id="cPqPurity"></canvas></div></div>
+      <div class="card"><div class="card-h"><i data-lucide="droplet" style="width:16px;height:16px;color:#10B981"></i> pH ตลอดสายกระบวนการ (วันนี้ เทียบเป้า)</div>
+        ${phRows || '<div style="color:rgba(255,255,255,0.5);font-family:Kanit;padding:20px 0">ไม่มีข้อมูล pH</div>'}
+        <div class="pq-legend"><span class="l1">ช่วงเป้า</span><span class="l2">วันนี้</span><span class="l3">To-date</span></div></div>
+    </div>`;
+  pqToggleLabel(total);
+
+  // 3) กราฟ Purity ลดหลั่น — แท่งคู่ Massecuite/Molasses ต่อสถานี, ป้ายบอก Purity Drop
+  const st = [['VHP (A)','vhpm_purity','vhpmol2_purity'],['B','bm_purity','bmol2_purity'],['C','cm_purity','cmol3_purity']]
+    .filter(s=>pqNum(D[s[1]+'_today']));
+  makeChart('cPqPurity','bar',{
+    labels: st.map(s=>{ const a=pqNum(D[s[1]+'_today']), b=pqNum(D[s[2]+'_today']); return [s[0], (a&&b)?'Drop '+(a-b).toFixed(1):'']; }),
+    datasets:[
+      {label:'Massecuite', data:st.map(s=>pqNum(D[s[1]+'_today'])), backgroundColor:'#4F9DFF', borderRadius:6},
+      {label:'Molasses',   data:st.map(s=>pqNum(D[s[2]+'_today'])), backgroundColor:'#F59E0B', borderRadius:6}
+    ]
+  },{
+    plugins:{legend:{labels:{font:{family:'Kanit',size:11},usePointStyle:true,color:'rgba(255,255,255,0.75)'}}},
+    scales:{
+      x:{ticks:{font:{family:'Kanit',size:11},color:'rgba(255,255,255,0.75)'},grid:{display:false}},
+      y:{min:20,max:100,ticks:{color:'rgba(255,255,255,0.5)'},grid:{color:'rgba(255,255,255,0.06)'}}
+    }
+  });
+}
 function renderJuiceTab(){
+  renderProcessOverview();
   renderKpiCardRow('millKpiRow', MILL_KPI_CARDS);
   renderItemTable('boilTable', [...BOIL_LEFT_ITEMS, ...BOIL_RIGHT_ITEMS]);
   renderItemTable('phTable2', PH_ITEMS);
