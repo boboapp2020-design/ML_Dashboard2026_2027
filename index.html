@@ -391,6 +391,21 @@ body.app-mode #btnGoHome { display:none !important; }
 .install-app button:hover { background:#f5f8ff; }
 .install-app .ia-hint { margin-top:8px; font-size:12.5px; color:#5b6f8a; line-height:1.7; }
 body.app-mode .install-app { display:none; }
+/* ตารางสาเหตุหยุดหีบ: จอกว้างเว้นช่องสาเหตุ, จอมือถือแสดงเป็นการ์ดทีละรายการ */
+.causes-tbl .cz-cause { padding-left:200px !important; }
+@media (max-width:760px){
+  .causes-tbl { table-layout:auto !important; }
+  .causes-tbl thead { display:none; }
+  .causes-tbl tbody tr { display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 10px;
+    padding:12px 14px; border-bottom:1px solid rgba(255,255,255,0.08); }
+  .causes-tbl tbody td { padding:0 !important; border:none !important; }
+  .causes-tbl tbody td:nth-child(1) { min-width:18px; }
+  .causes-tbl tbody td:nth-child(4) { margin-left:auto; white-space:nowrap; }
+  .causes-tbl tbody td:nth-child(5) { flex-basis:100%; padding-left:28px !important; font-size:12px; color:rgba(255,255,255,0.6); }
+  .causes-tbl tbody td.cz-cause { flex-basis:100%; padding-left:28px !important; line-height:1.5; }
+  .causes-tbl tfoot tr { display:flex; justify-content:flex-end; align-items:center; gap:10px; padding:8px 14px; }
+  .causes-tbl tfoot td { padding:0 !important; }
+}
 
 @media(max-width:900px){
   .header { height:auto; min-height:64px; flex-wrap:wrap; padding:10px 14px; gap:8px; }
@@ -3355,7 +3370,7 @@ function renderCausesRows(){
       <td style="${P};white-space:nowrap;font-weight:600;color:var(--accent)">${c.t||'-'}</td>
       <td style="${P};text-align:center;font-weight:600;color:var(--warning)">${dur>0?dur+' นาที':'-'}</td>
       <td style="${P}">${c.d||'-'}</td>
-      <td style="${P};text-align:left;padding-left:200px">${c.r||'-'}</td>
+      <td class="cz-cause" style="${P};text-align:left">${c.r||'-'}</td>
     </tr>`;
   }).join('');
   let totalHr=(totalMin/60).toFixed(2);
@@ -6359,14 +6374,14 @@ function renderStopTab(){
         รวม ${totalMin} นาที (${(totalMin/60).toFixed(2)} ชม.)
       </span>
     </div>`;
-    causeEl.innerHTML = deptSel + `<div style="overflow-x:auto;border-top:1px solid rgba(255,255,255,0.08);"><table class="tbl" style="table-layout:fixed;width:100%;">
+    causeEl.innerHTML = deptSel + `<div style="overflow-x:auto;border-top:1px solid rgba(255,255,255,0.08);"><table class="tbl causes-tbl" style="table-layout:fixed;width:100%;">
       <thead><tr>
         <th style="width:4%">#</th>
         <th style="width:12%">วันที่</th>
         <th style="width:13%">ช่วงเวลา</th>
         <th style="width:10%">รวมเวลา</th>
         <th style="width:13%">แผนก</th>
-        <th style="text-align:left;padding-left:200px">สาเหตุการหยุดหีบ</th>
+        <th class="cz-cause" style="text-align:left">สาเหตุการหยุดหีบ</th>
       </tr></thead>
       <tbody id="causesTbody"></tbody>
       <tfoot id="causesFoot"></tfoot>
