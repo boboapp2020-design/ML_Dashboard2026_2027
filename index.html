@@ -4790,8 +4790,8 @@ function renderGauges(){ renderSummaryNew(); }
 function renderSummaryNew(){
   if(!D) return;
 
-  // ── 2. Circular Gauge 720,000 ton ───────────────────────────────
-  const TARGET_CANE = 720000;
+  // ── 2. Circular Gauge: เป้าอ้อยทั้งฤดูจากรายงาน (ช่อง Target ของ Tons Cane Crushed), สำรอง 850,000 ตัน (ฤดู 2026/27) ──
+  const TARGET_CANE = pn(D.cane_target) > 0 ? pn(D.cane_target) : 850000;
   let caneTotal = pn(D.cane_todate);
   let pct = Math.min(caneTotal / TARGET_CANE * 100, 100);
   let r=80, cx=100, cy=100, sw=18;
