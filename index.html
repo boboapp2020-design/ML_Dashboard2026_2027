@@ -437,7 +437,38 @@ body.app-mode .install-app { display:none; }
 .pq-toggle { display:block; width:100%; margin:18px 0 6px; padding:12px; border-radius:12px; cursor:pointer;
   font-family:'Kanit'; font-size:14px; color:#cfe6ff; background:rgba(66,165,245,0.12); border:1px dashed rgba(66,165,245,0.5); }
 .pq-toggle:hover { background:rgba(66,165,245,0.2); }
-@media (max-width:1100px){ .pq-grid { grid-template-columns:repeat(2,1fr); } }
+/* วิเคราะห์ประจำวันตามตำรา QUT */
+.qut-head { display:flex; gap:10px; align-items:baseline; flex-wrap:wrap; font-family:'Kanit'; font-size:12.5px; color:rgba(255,255,255,0.65); margin-bottom:10px; }
+.qut-head b { color:#fff; }
+.qut-list { display:grid; grid-template-columns:repeat(2,1fr); gap:10px; }
+.qut-item { border:1px solid rgba(255,255,255,0.1); border-left:4px solid #F59E0B; border-radius:12px; background:rgba(255,255,255,0.03); font-family:'Kanit'; }
+.qut-item.q { border-left-color:#EF4444; }
+.qut-item summary { list-style:none; cursor:pointer; padding:11px 13px; }
+.qut-item summary::-webkit-details-marker { display:none; }
+.qut-item .top { display:flex; justify-content:space-between; gap:8px; align-items:flex-start; }
+.qut-item .nm { font-size:13.5px; font-weight:600; color:#fff; line-height:1.3; }
+.qut-item .vv { font-size:18px; font-weight:700; color:#ff9d9d; white-space:nowrap; }
+.qut-item .vv small { font-size:11px; font-weight:400; color:rgba(255,255,255,0.5); margin-left:2px; }
+.qut-item .tags { display:flex; gap:5px; flex-wrap:wrap; margin-top:5px; }
+.qut-tag { font-size:10.5px; padding:1px 8px; border-radius:10px; background:rgba(255,255,255,0.08); color:rgba(255,255,255,0.75); }
+.qut-tag.q { background:rgba(239,68,68,0.18); color:#ffb4b4; }
+.qut-tag.p { background:rgba(245,158,11,0.18); color:#ffd59a; }
+.qut-tag.g { background:rgba(255,255,255,0.12); color:#fff; }
+.qut-item .first { margin-top:7px; font-size:12.5px; color:rgba(255,255,255,0.85); line-height:1.45; }
+.qut-item .first::before { content:'→ '; color:#4F9DFF; font-weight:700; }
+.qut-item .more { font-size:11.5px; color:#8cc4ff; margin-top:5px; }
+.qut-item[open] .more, .qut-item[open] .first { display:none; }
+.qut-body { padding:0 13px 12px; font-size:12.5px; color:rgba(255,255,255,0.8); line-height:1.5; }
+.qut-body h5 { font-size:11.5px; font-weight:600; color:rgba(255,255,255,0.5); margin:9px 0 3px; letter-spacing:.2px; }
+.qut-body ol { padding-left:18px; margin:0; }
+.qut-body li { margin:3px 0; }
+.qut-body .ev { display:flex; flex-wrap:wrap; gap:5px; }
+.qut-body .ev span { font-size:11.5px; padding:2px 8px; border-radius:8px; background:rgba(66,165,245,0.12); color:#cfe6ff; }
+.qut-body .doubt { margin-top:8px; padding:6px 9px; border-radius:8px; background:rgba(245,158,11,0.15); color:#ffd59a; }
+.qut-body .ref { margin-top:8px; font-size:11px; color:rgba(255,255,255,0.45); }
+.qut-ok { margin-top:10px; font-family:'Kanit'; font-size:12px; color:rgba(255,255,255,0.6); }
+.qut-ok span { display:inline-block; margin:3px 4px 0 0; padding:2px 9px; border-radius:10px; background:rgba(34,197,94,0.14); color:#a6f0bf; }
+@media (max-width:1100px){ .pq-grid { grid-template-columns:repeat(2,1fr); } .qut-list { grid-template-columns:1fr; } }
 @media (max-width:640px){
   .pq-grid { gap:10px; }
   .pq-card .v { font-size:22px; }
@@ -5325,6 +5356,227 @@ function pqBullet(key, name, sub){
       <div class="now" style="left:${P(v)}" title="วันนี้ ${v}"></div></div>
     <div class="val">${D[key+'_today']}</div></div>`;
 }
+/* ═══ วิเคราะห์ประจำวันตามตำรา QUT Raw Sugar Handbook ═══
+   (QUT / Sugar Research Institute · 18 เอกสาร "by QUT" บน Technic Friend, Mitr Phol)
+   แปลงมาจาก MOIS pimon/qut.py — ทุกตัวเลขและทุกขั้นตอนมาจากตำรา (เลขเอกสาร + หัวข้อใน ref) ไม่เติมจากความรู้ทั่วไป
+   2 แบบ: QUT_RULES = ตำรามีตัวเลขเกณฑ์ → ตัดสินด้วยเกณฑ์ QUT
+          QUT_STATION = ตำราให้สาเหตุ/วิธีแก้แต่ไม่มีตัวเลข → ตัดสินด้วยเป้าในรายงาน ใช้วิธีแก้ของ QUT */
+const QUT_PREP = 'หัวค้อน shredder ที่กลับหน้าแล้วใช้ได้ 2–3 สัปดาห์ (หน้าด้านนอกสึกจนมน) · ปรับ grid bar ให้ใกล้ค้อนได้ไม่กี่ mm — มีผลโดยตรงต่อระดับการเตรียมอ้อยและประสิทธิภาพการสกัด';
+const QUT_SCRAPER = 'scraper / trash plate: ปลายฟันต้องชิดก้นร่องและทำความสะอาดทุกรอบหมุน — มิฉะนั้นชานอัดแน่นในร่องจนระบายน้ำไม่ได้';
+const QUT_GROOVE = 'ทำความสะอาด juice groove (Messchaert) ที่ก้นร่องของ pressure feeder และ feed roll ด้วยนิ้วเหล็กที่พอดีร่อง เพื่อระบายน้ำอ้อยออกจาก nip';
+const QUT_ARC = 'ทำ roll arcing ครึ่งบนของร่องให้ผิวหยาบเพื่อจับชาน — ผิวเรียบลงระหว่างหีบ ต้อง arcing ตั้งแต่เกือบทุกวันถึงทุก 2–3 สัปดาห์';
+const QUT_SAMPLE = 'เก็บตัวอย่างชานหลังชุดสุดท้ายและระหว่างชุด เพื่อหาว่าชุดไหนสกัดได้ต่ำ';
+const QUT_MILL_REF = 'QUT 01 Shredder › การสึกหรอและการปรับตั้ง · 02 Milling Unit › ร่องลูกหีบและ arcing · แผ่นขูด · การเก็บตัวอย่าง';
+const QUT_RAMP = 'ใช้ ramped conductivity: ลด set point ทีละน้อยเมื่อระดับเพิ่ม → SS และ CC เพิ่มตามระดับโดยไม่เกิด fine grain · เช็กตำแหน่ง electrode, การกระจาย feed และการจูนคอนโทรลเลอร์';
+const QUT_STEAM = 'steam flow control: หน่วงไอช่วงต้น ramp ช้าไปถึง set point และ ramp ตามระดับ — ผลึกโตเร็วโดยไม่เกิด fine grain และสุญญากาศนิ่ง';
+const QUT_CIRC = 'การหมุนเวียนใน pan: ระดับเดือด ความดันไอ calandria ท่อสะอาด · stirrer / jigger · อุ่น feed molasses ให้ร้อนเกินเล็กน้อยและป้อนตำแหน่งเหมาะ';
+const QUT_META = 'ต้มในโซน metastable — ผลึกโตแต่ไม่เกิดผลึกใหม่ (เกิดเมื่อระเหยน้ำมากเกินหรือเย็นเกิน) · กำจัด false grain: เจือจางลงโซน unsaturated แล้วกลับขึ้น metastable หรือให้ความร้อน';
+const QUT_CCOOL = 'C massecuite: ทำให้เย็นตามแนว metastable แล้วอุ่นกลับ (~50→59°C) โดยไม่เข้าโซน intermediate · อัตราโตทั่วไปของ C 10–40 µm/h (purity ต่ำยิ่งโตช้า)';
+const QUT_CWASH = 'ห้ามล้าง fine grain ใน C massecuite (คุณภาพตก เสีย sucrose ใช้ไอเพิ่ม และมักกลับมา) — หาสาเหตุราก';
+const QUT_CFUGAL = 'เครื่องปั่น C: ไอเข้า annulus/ตะกร้า ~500 kPa g 1.5–2% on massecuite · colour line 100–200 mm · น้ำน้อยที่สุด ~80°C เฉพาะ feed probe · purity rise เป้า 1.0–2.0';
+const QUT_SEED = 'จุดวิกฤติคือการ graining ทำ C seed (กำหนดขนาด C massecuite) และการเตรียม magma สำหรับ A/B (กำหนดขนาด A sugar) — ขนาด seed คำนวณจากสมดุลจำนวนผลึก M/m = (L_end/L_start)³ × (CC_start/CC_end)';
+const QUT_LOWPOL = 'สาเหตุ pol ต่ำตาม QUT 17: MA เล็กเกิน · CV สูง/ผลึกยาว · fine grain · mother molasses หนืด (อ้อยค้าง, massecuite เย็น) · bagacillo สะสมหลังตะแกรง · น้ำตาลค้างบนตะแกรง · น้ำล้างไม่สม่ำเสมอ/แรงดันต่ำ · ตั้งค่าผิด';
+const QUT_WASH = 'น้ำล้าง: spray ครอบคลุมความลึกตะกร้า สอบเทียบ spray mast (~1.8 kg/s) · condensate > 80°C · ใช้ spin นานแทนล้างมาก (น้ำ 1 kg ละลายน้ำตาล 2.8–3.0 kg)';
+const QUT_ZERO = "ปรับ pan floor ให้ได้ 'zero wash': CC ตอนปล่อย, purity, ขนาด/ความสม่ำเสมอผลึก, การเจือจาง massecuite ก่อนปั่น, ลำดับการปั่นแต่ละ pan";
+const QUT_RISE = 'purity rise ใน molasses: basket wash ~0.75 + น้ำล้าง ~1.8 หน่วยต่อน้ำ 1% (รวม 2.5 ที่ 1% · 4.3 ที่ 2%) — ลดน้ำล้าง เพิ่มเวลา spin';
+const QUT_SCREEN = 'ตะแกรง: ช่องทั่วไป 0.06 × 2.0 mm — โครเมียมหลุดทำให้ช่องกว้าง ผลึกหลุดผ่าน · ทุกกะส่อง molasses นับผลึกใหญ่ · ทุกสัปดาห์ตรวจโครเมียมหลุด/รอยฉีก';
+const QUT_FUGAL_REF = 'QUT 17 Batch fugals · 18 Continuous fugals';
+const QUT_PAN_REF = 'QUT 11 Crystallisation · 12 Crystal numbers · 13 Circulation · 15 Batch pan control · 18 Continuous fugals';
+
+// ev: [key, ป้าย, หมายเหตุ QUT] · profile: [keys, ป้าย, หมายเหตุ] · cross: [key, ค่าต่างที่ยอมได้, ป้าย]
+const QUT_RULES = {
+  ph_clar: {st:'ทำใส', name:'pH น้ำใส (Clarified juice)', lo:7.0, hi:7.4, unit:'',
+    ref:'QUT 04 Liming › วัตถุประสงค์ · Milk of lime และ lime saccharate · ระบบควบคุม pH',
+    why:'ปูนยก pH น้ำอ้อยจาก ~5.4 ให้สูงกว่า 7.0 เล็กน้อย เพื่อลดการสูญเสียจาก inversion ในขั้นตอนถัดไป (หลังเติม saccharate pH ~7.8 → น้ำใส 7.0–7.4)',
+    low:['เพิ่มการจ่าย saccharate: ปั๊ม positive displacement ปรับรอบ คุมโดย pHC จาก pH sensor บน sample line หลังปั๊มน้ำอ้อย — เช็ก sensor และปั๊มก่อนปรับ set point',
+         'เช็ก saccharate: sucrose : CaO = 7 : 1 (syrup 1 : milk of lime 1) · อุณหภูมิ < 58°C · เวลาปฏิกิริยา ~45 s · saccharate ที่ดีสีเหลืองอ่อน',
+         'pH ต่ำ = เสียน้ำตาลจาก inversion — ให้แล็บยืนยัน pH หลังเติมปูน (QUT ~7.8)'],
+    high:["ลดการจ่าย saccharate ผ่าน pHC ทีละขั้น — เป้าคือ 'สูงกว่า 7.0 เล็กน้อย' ไม่ใช่ยิ่งสูงยิ่งดี",
+          'เช็ก pH sensor บน sample line หลังปั๊มน้ำอ้อย: ถ้าอ่านต่ำกว่าจริง ปั๊มจะจ่าย saccharate เกิน',
+          'น้ำตาลรีดิวซ์ใน syrup สลายตัวที่ pH สูง อุณหภูมิสูง และเวลานาน → ส่วนผสม saccharate < 58°C เวลาค้างสั้น (ถังมาตรฐาน ~8 นาที · in-line < 1 นาที)',
+          "saccharate สีน้ำตาลเข้ม ('rich') = syrup มากเกิน → ปรับสัดส่วน syrup : milk of lime กลับเป็น 1 : 1"],
+    ev:[['ph_limed','pH น้ำอ้อยใส่ปูน','QUT ~7.8'],['ph_sacchar','pH lime saccharate',''],['turbidity','ความขุ่นน้ำใส','']]},
+  turbidity: {st:'ทำใส', name:'ความขุ่นน้ำใส (Turbidity)', lo:null, hi:null, unit:'', basis:'plant',
+    ref:'QUT 04 Liming › ฟอสฟอรัส · 05 Flashing · 06 Flocculant · 07 Clarifiers',
+    why:'QUT ไม่ได้กำหนดตัวเลขความขุ่น — ตัดสินด้วยเป้าโรงงาน ส่วนสาเหตุและวิธีแก้ใช้หลัก QUT',
+    low:[],
+    high:['ฟอสฟอรัสต่ำ = น้ำอ้อยขุ่น (hazy): ต้องการ P₂O₅ อนินทรีย์อิสระ ~300 ppm → เติม H₃PO₄ ขั้นต่ำ 25 ppm P₂O₅',
+          'floc เสื่อม → น้ำใสขุ่นดำ: เช็กการเตรียม floc และอัตราตกตะกอน ≥ 25 cm/min',
+          'flash ไม่พอ → ของลอยบนถังพัก เส้นใยหลุดไป ESJ: ต้องเห็นไอออกที่ vent · ระดับน้ำต่ำกว่าขอบ splash plate < 20 mm · ตรวจการดูดอากาศกลับ',
+          'โคลนในถังพักสูง: ดึงโคลนออกให้เท่าอัตราเข้า (ระดับโคลนใกล้ feed deflector เสี่ยง floc หลุดไป ESJ) · ขุ่นมาก มีโคลนหลุด อาจต้องลดหรือหยุดหีบ'],
+    ev:[['ph_clar','pH น้ำใส','QUT 7.0–7.4'],['ph_limed','pH น้ำอ้อยใส่ปูน','QUT ~7.8']]},
+  fc_pol: {st:'กรองตะกอน', name:'Pol % กากตะกอน (cake)', lo:null, hi:1.0, unit:'%',
+    ref:'QUT 08 Mud filtration › ตัวชี้วัดประสิทธิภาพ · การคุม pol loss ด้วยน้ำล้าง · โซนรอบดรัม · การปรับสภาพ feed',
+    why:'เป้าเครื่องกรอง: Pol % cake < 1% · Pol loss % cane < 0.35% · Pol loss % mud solids < 8% (ตัวชี้วัดที่ดีที่สุด) — น้ำตาลที่ค้างใน cake คือการสูญเสียโดยตรง',
+    low:[],
+    high:['น้ำล้างคือวิธีสำคัญที่สุด: 150–250% on cake — ถ้าเติมได้ผล น้ำมากขึ้น = pol loss ลดลง · วัดอัตราน้ำเสมอ',
+          'น้ำต้องผ่านเนื้อ cake กระจายสม่ำเสมอตลอดความยาวดรัม ฉีดด้านที่ดรัมหมุนขึ้น รักษาฟิล์มน้ำบาง ๆ (displacement wash) · spray ขาขึ้นมีฝาครอบกันลม ระวังหัวฉีดตัน · dribbler ด้านบนให้น้ำหลัก ใช้น้ำร้อนกว่า',
+          'สุญญากาศ: pick-up 25–40 kPa · wash ~70 kPa · ห้ามมี cake กัดเซาะหรือ cake แห้ง',
+          'ปรับสภาพ feed: bagacillo fibre ratio 0.35–0.5 · saccharate ให้ filtrate pH > 7.5 (~8.0) · feed 3–5% mud solids · floc < 1 ppm on cane · retention > 85%'],
+    ev:[['loss_fc','Loss ในกากตะกอน',''],['fc_moist','ความชื้น cake','QUT น้ำใน cake 70–80%'],['fc_pctcane','กากตะกอน % อ้อย',''],['ph_mud','pH น้ำกรองตะกอน','QUT filtrate > 7.5']]},
+  rs_brix: {st:'ระเหย', name:'Brix น้ำเชื่อม (หม้อสุดท้าย)', lo:68.0, hi:null, unit:'%',
+    ref:'QUT 09 Evaporation › ค่าปกติ quintuple effect · การเดินเครื่อง · การควบคุมที่แนะนำ',
+    why:'สถานีระเหยเอาน้ำส่วนใหญ่ออก ให้ภาระระเหยที่ pan stage เหมาะสม — quintuple ทั่วไป Brix 15 เข้า → 68 ออก',
+    low:['คุมระดับน้ำอ้อยให้แม่น (สูง/ต่ำเกินลดการถ่ายเทความร้อน) · static level ที่เหมาะ: หม้อ 1–2 30–35% · 3–4 35–40% · หม้อ 5 45%',
+         'ไล่ non-condensable และ condensate ให้หมด ดูตะกรัน — HTC ปกติหม้อ 1–5 ≈ 3000 / 2500 / 2000 / 1500 / 600 W/m²K (HTC ≈ condensate rate × λ / (A × ΔT))',
+         'เช็กสุญญากาศหม้อสุดท้าย (ไอ ~54°C · 15 kPa abs) และความดันไอเข้าหม้อ 1 (PC/PT) · คุม Brix หม้อสุดท้ายด้วย BC/BT',
+         'กระจายน้ำอ้อยดี เวลาค้างสั้น (~30 นาทีทั้งชุด) เพื่อลด inversion'],
+    high:[],
+    profile:[['evbrix1','evbrix2','evbrix3','evbrix4','evbrix5'],'Brix หม้อ 1–5','QUT ทั่วไป 20 / 24 / 31 / 42 / 68'],
+    cross:['evbrix5',5.0,'Brix หม้อ 5'],
+    ev:[['ph_syrup','pH น้ำเชื่อม','']]},
+  cmagma_purity: {st:'ปั่น C', name:'C magma purity', lo:87.0, hi:90.0, unit:'',
+    ref:'QUT 18 Continuous fugals › หน้าที่ของสถานี C · การเดินเครื่องที่แนะนำ · ตะแกรง · ทุก ½ ชม. / ทุกกะ',
+    why:'เป้า C sugar / C magma purity 87–90 (ชดเชยระหว่างสิ่งเจือปน การสูญเสีย และการแตกของผลึก) — สิ่งเจือปนใน C sugar วนกลับมีผลมากต่อ pan stage และน้ำตาลที่เสียไป final molasses กู้คืนไม่ได้',
+    low:['ไอเข้า annulus และตะกร้า ~500 kPa g, 1.5–2% on massecuite (เพิ่มทั้ง capacity และ purity)',
+         'colour line 100–200 mm ต่ำกว่าขอบบน (คุม motor load อัตโนมัติ) · อัตราป้อนสูงกว่าค่าขั้นต่ำ · conditioning: side feed, roping < 90°, ความหนืด 300–600 Pa·s',
+         QUT_SCREEN,
+         'ทุก ½ ชม.: สี C sugar (molasses ติด) · motor load · ความดันไอ · น้ำเข้า feed probe · ตำแหน่ง colour line'],
+    high:['น้ำ: ใช้น้อยที่สุด ~80°C เฉพาะ feed probe — น้ำเข้าตะกร้าทำให้เสียน้ำตาลไปกับ molasses มากขึ้น',
+          'ไอเข้า annulus และตะกร้าให้อยู่ที่ ~500 kPa g, 1.5–2% on massecuite (ไม่เกินช่วงนี้)',
+          'ตรวจ purity rise ไป final molasses — เป้า 1.0–2.0 หน่วย',
+          'QUT ตั้ง 87–90 เพื่อชดเชยระหว่างสิ่งเจือปนกับการสูญเสีย — เกิน 90 คือด้านการสูญเสีย: ผลึกละลายจากน้ำร้อน/ไอ ทำให้ sucrose ไป final molasses ซึ่งกู้คืนไม่ได้'],
+    ev:[['cmagma_brix','C magma Brix',''],['csugar_pol','C sugar Pol',''],['cm_purity','C massecuite purity',''],['fm_purity','Final molasses purity','']]}
+};
+// ตำราไม่มีตัวเลข → ตัดสินด้วยเป้าในรายงาน (bad: ฝั่งที่ถือว่าแย่)
+const QUT_STATION = {
+  tcph:     {st:'หีบอ้อย', name:'อัตราหีบ (TCH)', bad:'low', why:'QUT ไม่ได้กำหนดตัวเลขอัตราหีบ — ตัดสินด้วยเป้าโรงงาน · ตามหลัก QUT ร่องลูกหีบที่เรียบทำให้อัตราหีบลดลง และลูกหีบหลักที่เรียบเสี่ยงต่อแรงดันสะสมใน pressure feeder chute',
+             steps:[QUT_ARC,'ลูกหีบหลักเรียบ → เสี่ยงแรงดันสะสมใน pressure feeder chute และ chute เสียหาย: ตรวจผิวลูกหีบก่อนเร่งอัตราหีบ',QUT_SCRAPER], ev:['extpol']},
+  prepidx:  {st:'หีบอ้อย', name:'Preparation Index', bad:'low', why:'QUT ไม่ได้กำหนดตัวเลข Preparation index — ตัดสินด้วยเป้าโรงงาน · shredder ตีอ้อยให้เป็นเส้นฝอยเพื่อเปิดเซลล์ (ค้อน ~200 ตัว · ~1000 r/min · ปลายค้อน ~100 m/s)',
+             steps:[QUT_PREP,'เช็กความเร็ว shredder: ความเร็วกระแทกที่ปลายค้อนราว 100 m/s (~1000 r/min) — ขับด้วยกังหันไอน้ำหรือมอเตอร์ไฟฟ้า'], ev:['extpol','fmext']},
+  fmext:    {st:'หีบอ้อย', name:'First Mill Extraction', bad:'low', why:'QUT ไม่ได้กำหนดตัวเลข First mill extraction — ตัดสินด้วยเป้าโรงงาน · ชุดหีบที่ 1 คือที่เก็บ First Expressed Juice (FEJ) และอ้อยเตรียมจาก feed chute',
+             steps:[QUT_PREP,QUT_SCRAPER+' (เริ่มจากชุดหีบที่ 1)',QUT_GROOVE,'ห้ามเติมน้ำก่อนหรือที่ชุดหีบที่ 1 เพื่อเพิ่มการสกัด — กระทบการคิดค่าอ้อย'], ev:['prepidx','extpol']},
+  extpol:   {st:'หีบอ้อย', name:'Extraction % Pol in Cane', bad:'low', why:'QUT ไม่ได้กำหนดตัวเลข Extraction — ตัดสินด้วยเป้าโรงงาน · ตามหลัก QUT การสกัดขึ้นกับการเตรียมอ้อยที่ shredder (เปิดเซลล์) และการระบายน้ำอ้อยออกจาก nip ของลูกหีบ',
+             steps:[QUT_PREP,QUT_SCRAPER,QUT_GROOVE,QUT_SAMPLE], ev:['polbag','prepidx','fmext','imbfiber']},
+  polbag:   {st:'หีบอ้อย', name:'Pol % ชานอ้อย', bad:'high', why:'QUT ไม่ได้กำหนดตัวเลข Pol % ชาน — ตัดสินด้วยเป้าโรงงาน · น้ำตาลที่เหลือในชานคือส่วนที่ชุดหีบสกัดไม่ออก: ดูการเตรียมอ้อยและการระบายน้ำอ้อยจาก nip ตามหลัก QUT',
+             steps:[QUT_SAMPLE,QUT_PREP,QUT_SCRAPER,QUT_GROOVE], ev:['extpol','moistbag','prepidx','imbfiber']},
+  moistbag: {st:'หีบอ้อย', name:'ความชื้นชานอ้อย', bad:'high', why:'QUT ไม่ได้กำหนดตัวเลขความชื้นชาน — ตัดสินด้วยเป้าโรงงาน · ตามหลัก QUT ชานที่อัดแน่นในร่องทำให้ระบายน้ำไม่ได้ และร่องที่เรียบจับชานได้น้อย',
+             steps:[QUT_SCRAPER,QUT_GROOVE,QUT_ARC], ev:['polbag','extpol']},
+  vhpm_brix:{st:'เคี่ยว', name:'Brix VHP massecuite', bad:'low', ref:QUT_PAN_REF, why:'QUT ไม่ได้กำหนดตัวเลข Brix massecuite — ตัดสินด้วยเป้าโรงงาน · ช่วง heavying-up ของ strike ต้องคุมไอและ conductivity ตามระดับ',
+             steps:[QUT_STEAM,QUT_RAMP,QUT_CIRC], ev:['vhpm_purity']},
+  bm_brix:  {st:'เคี่ยว', name:'Brix B massecuite', bad:'low', ref:QUT_PAN_REF, why:'QUT ไม่ได้กำหนดตัวเลข Brix massecuite — ตัดสินด้วยเป้าโรงงาน · ช่วง heavying-up ของ strike ต้องคุมไอและ conductivity ตามระดับ',
+             steps:[QUT_STEAM,QUT_RAMP,QUT_CIRC], ev:['bm_purity','bmagma_purity']},
+  cm_brix:  {st:'เคี่ยว', name:'Brix C massecuite', bad:'low', ref:QUT_PAN_REF, why:'QUT ไม่ได้กำหนดตัวเลข Brix C massecuite — ตัดสินด้วยเป้าโรงงาน · เป้าของการคุม pan คือรักษา crystal content ให้ค่อนข้างคงที่ตลอดช่วงต้มขึ้น ยกเว้นช่วง graining / magma washing / heavying-up',
+             steps:[QUT_RAMP,QUT_STEAM,QUT_CIRC], ev:['cm_purity','fm_purity']},
+  cmol3_pdrop:{st:'เคี่ยว', name:'Purity Drop C (C-Mol)', bad:'low', ref:QUT_PAN_REF, why:'QUT ไม่ได้กำหนดตัวเลข purity drop — ตัดสินด้วยเป้าโรงงาน · purity drop ต่ำ = ผลึก C ดึง sucrose ออกจาก mother liquor ได้น้อย (อัตราโตขึ้นกับ SS, purity และอุณหภูมิ)',
+             steps:[QUT_CCOOL,QUT_META,QUT_SEED], ev:['cm_purity','fm_purity','cm_brix']},
+  fm_purity:{st:'เคี่ยว', name:'Purity กากน้ำตาล (Final molasses)', bad:'high', ref:QUT_PAN_REF, why:'QUT ไม่ได้กำหนดตัวเลข purity กากน้ำตาล — ตัดสินด้วยเป้าโรงงาน · sucrose ที่ไปกับ final molasses กู้คืนไม่ได้: ดู exhaustion ของ C massecuite และการปั่น C ตามหลัก QUT',
+             steps:[QUT_CCOOL,QUT_META,QUT_CWASH,QUT_CFUGAL], ev:['cm_purity','cm_brix','cmol3_pdrop','cmol3_prise','cmagma_purity']},
+  cmol3_prise:{st:'ปั่น C', name:'Purity Rise เครื่องปั่น C', bad:'high', ref:QUT_PAN_REF, why:'Purity rise ที่เครื่องปั่น C — QUT 18 เป้า 1.0–2.0 (เกินนี้ = ผลึกละลายจากน้ำร้อน/ไอ sucrose ไป final molasses ซึ่งกู้คืนไม่ได้)',
+             steps:[QUT_CFUGAL,'ตะแกรงช่อง 0.06 × 2.0 mm — โครเมียมหลุดทำให้ช่องกว้าง ผลึกหลุดผ่าน · ทุกกะส่อง molasses นับผลึกใหญ่ · ทุกสัปดาห์ตรวจตะแกรง'], ev:['cmagma_purity','fm_purity']},
+  vhpmol2_prise:{st:'ปั่น A/B', name:'Purity Rise เครื่องปั่น VHP', bad:'high', ref:QUT_FUGAL_REF, why:'Purity rise ที่เครื่องปั่น VHP — ตัดสินด้วยเป้าโรงงาน · น้ำล้างละลายผลึกกลับไปใน molasses (QUT 17)',
+             steps:[QUT_RISE,QUT_WASH,QUT_SCREEN], ev:['vhp_pol']},
+  bmol2_prise:{st:'ปั่น A/B', name:'Purity Rise เครื่องปั่น B', bad:'high', ref:QUT_FUGAL_REF, why:'Purity rise ที่เครื่องปั่น B — ตัดสินด้วยเป้าโรงงาน · น้ำล้าง/ไอ ละลายผลึกกลับ หรือผลึกหลุดผ่านตะแกรง (QUT 17 · 18)',
+             steps:[QUT_RISE,QUT_SCREEN], ev:['bsugar_pol','bmagma_purity']},
+  vhp_pol:  {st:'ปั่น A/B', name:'Pol น้ำตาล VHP', bad:'low', ref:QUT_FUGAL_REF, why:'Pol น้ำตาล VHP — QUT 17 ยกตัวอย่างเกรด Brand JA 98.0 · Brand 1 99.0 (target pol กำหนดโดย Production Superintendent) · ตัดสินด้วยเป้าโรงงาน',
+             steps:[QUT_LOWPOL,QUT_WASH,QUT_ZERO], ev:['vhp_colour','vhp_moist','vhpmol2_prise']},
+  vhp_colour:{st:'ปั่น A/B', name:'สีน้ำตาล VHP', bad:'high', ref:QUT_FUGAL_REF, why:'สีน้ำตาล VHP — ตัดสินด้วยเป้าโรงงาน · QUT 17: spin นานแทนน้ำล้างมาก = ละลายกลับน้อย ต้มซ้ำน้อย สีน้อย',
+             steps:[QUT_ZERO,QUT_WASH], ev:['vhp_pol']},
+  bsugar_pol:{st:'ปั่น A/B', name:'Pol B sugar', bad:'low', ref:QUT_FUGAL_REF, why:'QUT ไม่ได้กำหนดตัวเลข Pol B sugar — ตัดสินด้วยเป้าโรงงาน · B sugar ใช้เป็น magma (QUT 14: purity magma สม่ำเสมอเป็นงานของพนักงานเครื่องปั่น)',
+             steps:[QUT_LOWPOL,QUT_WASH], ev:['bmagma_purity','bmol2_prise']},
+  csugar_pol:{st:'ปั่น C', name:'Pol C sugar', bad:'low', ref:QUT_PAN_REF, why:'QUT ไม่ได้กำหนดตัวเลข Pol C sugar — ตัดสินด้วยเป้าโรงงาน · ผลึกเล็กมีพื้นที่ต่อมวลมาก ต้องล้างฟิล์ม molasses ให้บางกว่าเพื่อให้ได้ pol เท่ากัน (QUT 11)',
+             steps:[QUT_CFUGAL,QUT_SEED], ev:['cmagma_purity','cm_purity']}
+};
+// ลำดับตามสายการผลิต
+const QUT_ORDER = ['tcph','prepidx','fmext','extpol','polbag','moistbag','ph_clar','turbidity','fc_pol','rs_brix',
+  'vhpm_brix','bm_brix','cm_brix','cmol3_pdrop','fm_purity','vhpmol2_prise','bmol2_prise','vhp_pol','vhp_colour','bsugar_pol',
+  'cmagma_purity','cmol3_prise','csugar_pol'];
+const QUT_LABEL = {}; // ป้ายของ key สำหรับหลักฐาน — ดึงจากรายการเดิม
+// ค่าของวัน: _today (บางช่องไม่มี suffix เช่น rs_brix, turbidity) · ว่าง/0 → ใช้ To-date
+function qutVal(k){
+  let v = pqNum(D[k+'_today']); if(v===null) v = pqNum(D[k]);
+  if(v!==null && v!==0) return {v, td:false};
+  v = pqNum(D[k+'_todate']);
+  return (v!==null && v!==0) ? {v, td:true} : null;
+}
+function qutFmt(v){ return (Math.round(v*100)/100).toLocaleString('en-US',{maximumFractionDigits:2}); }
+function qutPlant(k){ const t = D[k+'_target']; return (t===undefined||t===null||String(t).trim()===''||String(t).trim()==='-') ? null : String(t).trim(); }
+function qutLabel(k){
+  if(!Object.keys(QUT_LABEL).length){
+    const grpd = [MILL_ITEMS,EVAP_ITEMS,BOIL_LEFT_ITEMS,BOIL_RIGHT_ITEMS,PH_ITEMS,FC_ITEMS,SUGAR3_ITEMS,BOIL3_ITEMS];
+    grpd.forEach(items=>{ let g=''; items.forEach(it=>{ if(it.grp) g=it.grp; QUT_LABEL[it.key] = (/^(%|Purity|Colour|Brix|pH|Weight)/.test(it.label) && g ? g.replace(/\s*\(.*?\)\s*/,' ').trim()+' ' : '')+it.label; }); });
+  }
+  return (QUT_RULES[k]&&QUT_RULES[k].name) || (QUT_STATION[k]&&QUT_STATION[k].name) || QUT_LABEL[k] || k;
+}
+function qutEvidence(evList, profile){
+  const out = [];
+  if(profile){
+    const vals = profile[0].map(k=>{ const x=qutVal(k); return x?qutFmt(Math.round(x.v*10)/10):'–'; });
+    if(vals.some(x=>x!=='–')) out.push(profile[1]+': '+vals.join(' / ')+' ('+profile[2]+')');
+  }
+  evList.forEach(e=>{
+    const [k, lab, note] = Array.isArray(e) ? e : [e, qutLabel(e), ''];
+    const x = qutVal(k); if(!x) return;
+    const pt = qutPlant(k);
+    const extra = [pt?'เป้าโรงงาน '+pt:'', note].filter(Boolean).join(' · ');
+    out.push(lab+' '+qutFmt(x.v)+(extra?' ('+extra+')':''));
+  });
+  return out;
+}
+// คืนรายการที่หลุดเกณฑ์ + รายการที่ตรวจแล้วผ่าน
+function qutAnalyse(){
+  const fails = [], passed = [];
+  QUT_ORDER.forEach(k=>{
+    const x = qutVal(k); if(!x) return;
+    const v = x.v, pt = qutPlant(k);
+    let lo=null, hi=null, basis='qut', steps, why, ref, name, st, evd, doubt=null, dir=null;
+    if(QUT_RULES[k]){
+      const r = QUT_RULES[k]; ({name, st, why, ref} = r);
+      if(r.basis==='plant'){ const pr = pqRange(pt,'max'); if(!pr || pr.hi===null) return; hi = pr.hi; basis='plant'; }
+      else { lo = r.lo; hi = r.hi; }
+      if(lo!==null && v<lo) dir='low'; else if(hi!==null && v>hi) dir='high';
+      steps = dir==='low' ? r.low : r.high;
+      evd = qutEvidence(r.ev||[], r.profile);
+      if(r.cross){ const w = qutVal(r.cross[0]); if(w && Math.abs(v-w.v)>r.cross[1]) doubt = '⚠ ค่านี้ ('+qutFmt(v)+') ไม่สอดคล้องกับ '+r.cross[2]+' ('+qutFmt(w.v)+') ต่างกัน '+Math.abs(v-w.v).toFixed(1)+' — ให้แล็บยืนยันค่าก่อนปรับเครื่อง'; }
+    } else {
+      const a = QUT_STATION[k]; ({name, st, why} = a); ref = a.ref || QUT_MILL_REF; basis='plant';
+      const pr = pqRange(pt, a.bad==='low'?'min':'max'); if(!pr) return;
+      if(a.bad==='low'){ lo = pr.lo; if(lo===null) return; if(v<lo) dir='low'; }
+      else { hi = pr.hi; if(hi===null) return; if(v>hi) dir='high'; }
+      steps = a.steps; evd = qutEvidence(a.ev||[]);
+    }
+    const rangeTxt = lo!==null && hi!==null ? qutFmt(lo)+'–'+qutFmt(hi) : lo!==null ? '≥ '+qutFmt(lo) : '≤ '+qutFmt(hi);
+    if(!dir || !steps || !steps.length){ passed.push({k, name, v, td:x.td, rangeTxt, basis}); return; }
+    const lim = dir==='low' ? lo : hi;
+    fails.push({k, name, st, v, td:x.td, unit:(QUT_RULES[k]&&QUT_RULES[k].unit)||'', dir, basis, rangeTxt, plant:pt,
+      gap:(dir==='low'?'ต่ำกว่า ':'สูงกว่า ')+qutFmt(lim)+' อยู่ '+qutFmt(Math.abs(v-lim)), why, steps, evd, ref, doubt});
+  });
+  return {fails, passed};
+}
+function renderQutAnalysis(){
+  const {fails, passed} = qutAnalyse();
+  const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  const nQ = fails.filter(f=>f.basis==='qut').length;
+  const items = fails.map(f=>`
+    <details class="qut-item${f.basis==='qut'?' q':''}">
+      <summary>
+        <div class="top"><div class="nm">${esc(f.name)}</div><div class="vv">${qutFmt(f.v)}<small>${esc(f.unit)}${f.td?' (สะสม)':''}</small></div></div>
+        <div class="tags"><span class="qut-tag g">${esc(f.st)}</span>
+          <span class="qut-tag ${f.basis==='qut'?'q':'p'}">${f.basis==='qut'?'เกณฑ์ QUT '+esc(f.rangeTxt):'เป้าโรงงาน '+esc(f.rangeTxt)}</span>
+          ${f.basis==='qut'&&f.plant?`<span class="qut-tag">เป้าโรงงาน ${esc(f.plant)}</span>`:''}
+          <span class="qut-tag">${esc(f.gap)}</span></div>
+        <div class="first">${esc(f.steps[0])}</div>
+        <div class="more">▼ ดูเหตุผลและขั้นตอนทั้งหมด (${f.steps.length} ข้อ)</div>
+      </summary>
+      <div class="qut-body">
+        <h5>ทำไมสำคัญ</h5><div>${esc(f.why)}</div>
+        ${f.evd.length?`<h5>ค่าที่เกี่ยวข้องวันนี้</h5><div class="ev">${f.evd.map(e=>`<span>${esc(e)}</span>`).join('')}</div>`:''}
+        <h5>ขั้นตอนตามตำรา QUT</h5><ol>${f.steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol>
+        ${f.doubt?`<div class="doubt">${esc(f.doubt)}</div>`:''}
+        <div class="ref">อ้างอิง: ${esc(f.ref)}</div>
+      </div>
+    </details>`).join('');
+  return `
+    <div class="sec" style="margin-top:18px"><div class="dot"></div>วิเคราะห์ประจำวันตามตำรา QUT</div>
+    <div class="card">
+      <div class="qut-head"><span>ตรวจ <b>${fails.length+passed.length}</b> ค่า · หลุดเกณฑ์ <b style="color:#ff9d9d">${fails.length}</b> ค่า</span>
+        <span class="qut-tag q">เกณฑ์ QUT ${nQ}</span><span class="qut-tag p">เป้าโรงงาน + วิธีแก้ QUT ${fails.length-nQ}</span>
+        <span style="font-size:11px">กดแต่ละหัวข้อเพื่อดูเหตุผลและขั้นตอน</span></div>
+      ${fails.length?`<div class="qut-list">${items}</div>`:'<div style="font-family:Kanit;color:#a6f0bf">ทุกค่าที่ตรวจอยู่ในเกณฑ์</div>'}
+      ${passed.length?`<div class="qut-ok">อยู่ในเกณฑ์: ${passed.map(p=>`<span>${esc(p.name)} ${qutFmt(p.v)}</span>`).join('')}</div>`:''}
+      <div class="ref" style="margin-top:10px;font-family:Kanit;font-size:11px;color:rgba(255,255,255,0.45)">ที่มา: QUT Raw Sugar Handbook (QUT / Sugar Research Institute · 18 เอกสาร "by QUT", Technic Friend · Mitr Phol) — ค่าเกณฑ์ QUT ส่วนใหญ่มาจากโรงงานในออสเตรเลีย ใช้คู่กับเป้าโรงงาน · ค่าที่ไม่มีของวันนี้ใช้ค่าสะสม</div>
+    </div>`;
+}
 function renderProcessOverview(){
   const el = document.getElementById('pqOverview'); if(!el || !D) return;
   // 1) ทุกค่าที่มีเป้า + มีค่าวันนี้ → ผ่าน/ไม่ผ่าน
@@ -5374,6 +5626,7 @@ function renderProcessOverview(){
       </div>
       ${chips?`<div class="pq-chips">${chips}</div>`:''}
     </div>
+    ${renderQutAnalysis()}
     <div class="sec" style="margin-top:18px"><div class="dot"></div>ค่าหลัก + แนวโน้ม</div>
     <div class="pq-grid">${cards}</div>
     <div class="pq-legend" style="margin-top:6px"><span class="l1">ช่วงเป้าหมาย</span><span>เส้น = ค่ารายวันทั้งฤดู · จุดท้าย = วันนี้ · กดการ์ดเพื่อดูกราฟใหญ่</span></div>
