@@ -466,6 +466,28 @@ body.app-mode .install-app { display:none; }
 .qut-body .ev span { font-size:11.5px; padding:2px 8px; border-radius:8px; background:rgba(66,165,245,0.12); color:#cfe6ff; }
 .qut-body .doubt { margin-top:8px; padding:6px 9px; border-radius:8px; background:rgba(245,158,11,0.15); color:#ffd59a; }
 .qut-body .ref { margin-top:8px; font-size:11px; color:rgba(255,255,255,0.45); }
+.qut-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:8px; }
+.qut-sub { font-family:'Kanit'; font-size:12px; color:rgba(255,255,255,0.55); margin:14px 0 6px; }
+.qut-tile { cursor:pointer; border:1px solid rgba(255,255,255,0.1); border-top:3px solid #F59E0B; border-radius:12px; padding:9px 11px; background:rgba(255,255,255,0.03); font-family:'Kanit'; transition:transform .12s, background .12s; }
+.qut-tile:hover { background:rgba(255,255,255,0.08); transform:translateY(-2px); }
+.qut-tile.q { border-top-color:#EF4444; }
+.qut-tile.ok { border-top-color:#22C55E; }
+.qut-tile .nm { font-size:12px; color:rgba(255,255,255,0.75); line-height:1.25; min-height:30px; }
+.qut-tile .vv { font-size:22px; font-weight:700; color:#ff9d9d; margin-top:2px; }
+.qut-tile.ok .vv { color:#a6f0bf; }
+.qut-tile .vv small { font-size:11px; font-weight:400; color:rgba(255,255,255,0.5); margin-left:3px; }
+.qut-tile .rg { font-size:10.5px; color:rgba(255,255,255,0.5); }
+#trendBox { max-height:92vh; overflow-y:auto; }
+.qpop { font-family:'Kanit'; font-size:13px; color:#2a3d52; line-height:1.55; margin-top:14px; border-top:1px solid #e3ecf7; padding-top:12px; }
+.qpop .tags { display:flex; gap:6px; flex-wrap:wrap; }
+.qpop .t { font-size:11px; padding:2px 9px; border-radius:10px; background:#eef2f7; color:#4a6580; }
+.qpop .t.g { background:#0D47A1; color:#fff; } .qpop .t.q { background:#fde2e2; color:#B91C1C; }
+.qpop .t.p { background:#fdecc8; color:#92400E; } .qpop .t.ok { background:#dcfce7; color:#166534; }
+.qpop h5 { font-size:12px; font-weight:600; color:#0D47A1; margin:12px 0 3px; }
+.qpop ol { padding-left:20px; margin:0; } .qpop li { margin:3px 0; }
+.qpop .ev { display:flex; flex-wrap:wrap; gap:5px; } .qpop .ev span { font-size:11.5px; padding:2px 8px; border-radius:8px; background:#e3f0ff; color:#1E3A8A; }
+.qpop .doubt { margin-top:10px; padding:7px 10px; border-radius:8px; background:#fff4d6; color:#92400E; }
+.qpop .ref { margin-top:10px; font-size:11px; color:#7b8fa3; }
 .qut-ok { margin-top:10px; font-family:'Kanit'; font-size:12px; color:rgba(255,255,255,0.6); }
 .qut-ok span { display:inline-block; margin:3px 4px 0 0; padding:2px 9px; border-radius:10px; background:rgba(34,197,94,0.14); color:#a6f0bf; }
 @media (max-width:1100px){ .pq-grid { grid-template-columns:repeat(2,1fr); } .qut-list { grid-template-columns:1fr; } }
@@ -2174,6 +2196,7 @@ body.upload-bg .upload-item .ui-status.loading { color:#79c3ff; }
   <button class="tab-btn" data-tab="steam"><i data-lucide="zap"></i> <span class="tab-full">ไอน้ำและไฟฟ้า</span><span class="tab-short">ไอน้ำ/ไฟ</span></button>
   <button class="tab-btn" data-tab="water"><i data-lucide="droplets"></i> <span class="tab-full">คุณภาพน้ำ & เคมี</span><span class="tab-short">น้ำ/เคมี</span></button>
   <button class="tab-btn" data-tab="stop"><i data-lucide="alarm-clock-off"></i> <span class="tab-full">การหยุดหีบ</span><span class="tab-short">หยุดหีบ</span></button>
+  <button class="tab-btn" data-tab="mill3"><i data-lucide="cog"></i> <span class="tab-full">รายงานลูกหีบ</span><span class="tab-short">ลูกหีบ</span></button>
 </div>
 
 <!-- TAB: SUMMARY -->
@@ -2254,6 +2277,11 @@ body.upload-bg .upload-item .ui-status.loading { color:#79c3ff; }
   <div class="sec"><div class="dot"></div>กากน้ำตาล (Final Molasses)</div>
   <div class="g g5" style="margin-bottom:14px" id="molassesKpiRow"></div>
   <div class="card" id="molassesTable"></div>
+  <div id="diffWrap">
+    <div class="tab-divider"></div>
+    <div class="sec"><div class="dot"></div>น้ำตาลในกระบวนการ (Estimated Sugar Within Process · Diff Stock)</div>
+    <div class="card" style="overflow-x:auto" id="diffTable"></div>
+  </div>
 </div>
 
 <!-- TAB: RECOVERY -->
@@ -2314,11 +2342,6 @@ body.upload-bg .upload-item .ui-status.loading { color:#79c3ff; }
     <div class="sec"><div class="dot"></div>Sugar Condition &amp; Determined Losses</div>
     <div class="card" style="overflow-x:auto" id="right3Table"></div>
   </div>
-  <div id="diffWrap">
-    <div class="tab-divider"></div>
-    <div class="sec"><div class="dot"></div>Diff Stock</div>
-    <div class="card" style="overflow-x:auto" id="diffTable"></div>
-  </div>
   </div><!-- /pqDetail -->
 </div>
 
@@ -2372,6 +2395,20 @@ body.upload-bg .upload-item .ui-status.loading { color:#79c3ff; }
   <div class="sec"><div class="dot"></div>บันทึกสาเหตุการหยุดหีบ (ทุกวัน)</div>
   <div class="card bleed-card" id="stopCausesCard" style="border-radius:0;padding:0;border-left:none;border-right:none;"></div>
 </div>
+
+<!-- TAB: รายงานลูกหีบ (หน้า 3 บล็อก MILLING ของฟอร์ม 2026/27) -->
+<div id="tab-mill3" class="tab-content">
+  <div id="mill3Empty" class="card" style="display:none;font-family:Kanit;color:var(--text3)">วันที่เลือกไม่มีข้อมูลรายงานลูกหีบ (มีเฉพาะไฟล์ฟอร์ม 2026/27 ที่อัปหลังเพิ่มแท็บนี้)</div>
+  <div id="mill3Body">
+    <div class="g g5" style="margin-bottom:14px" id="mill3KpiRow"></div>
+    <div class="g g2" style="margin-bottom:14px">
+      <div class="card"><div class="card-h"><i data-lucide="bar-chart-3" style="width:16px;height:16px;color:#4F9DFF"></i> ชั่วโมงหีบจริง / ชั่วโมงหยุด (รายวัน)</div><div class="ch h280"><canvas id="cMill3Hours"></canvas></div></div>
+      <div class="card"><div class="card-h"><i data-lucide="activity" style="width:16px;height:16px;color:#10B981"></i> % Mechanical Efficiency (สะสม) และ MTTR</div><div class="ch h280"><canvas id="cMill3Me"></canvas></div></div>
+    </div>
+    <div class="sec"><div class="dot"></div>MILLING (To-day / This Week / This Period / This Month / To-date)</div>
+    <div class="card" style="overflow-x:auto" id="mill3Table"></div>
+  </div>
+</div>
 </div><!-- end dashboardPanel -->
 
 <div class="footer">Mitr Lao Sugar Co., Ltd. | Production Dashboard | Crop Year <span class="season-label">2026/27</span><br><span style="font-size:11px;opacity:0.75;">พัฒนาโดย นายสุรศักดิ์ นามวรรณ แผนกบริหารคุณภาพ มิตรลาว</span></div>
@@ -2393,6 +2430,8 @@ body.upload-bg .upload-item .ui-status.loading { color:#79c3ff; }
       <div class="trend-section-lbl" style="text-align:center">ความคืบหน้าสู่เป้าหมาย</div>
       <div id="trendGaugeHtml" style="display:flex;justify-content:center"></div>
     </div>
+    <!-- รายละเอียดเพิ่ม (เช่น เหตุผล/ขั้นตอนตามตำรา QUT) — ว่างเมื่อเปิดจากการ์ดทั่วไป -->
+    <div id="trendExtra"></div>
   </div>
 </div>
 
@@ -3011,8 +3050,25 @@ const BOIL3_ITEMS = [
 const DIFF_ITEMS = [
   {row:154, oldRow:61, key:'diff_est',    label:'Diff Est. Tons Sugar in Process', grp:'DIFF STOCK'},
   {row:155, oldRow:62, key:'diff_prod',   label:'Sugar Must Be Practically Producible'},
-  {row:156, oldRow:63, key:'diff_totpct', label:'Total Sugar incl. Stock % Cane'},
-  {row:157, oldRow:64, key:'diff_yield',  label:'Yield (kg/TC)'}
+  {row:156, oldRow:63, key:'diff_totpct', label:'Total Sugar % Cane'},
+  {row:157, oldRow:64, key:'diff_yield',  label:'Total Sugar % C.C.S.'}
+];
+// รายงานลูกหีบ: หน้า 3 บล็อกขวา แถว 175-188 (ฟอร์ม 2026/27 เท่านั้น · ไม่มีคอลัมน์ Target)
+const MILL3_ITEMS = [
+  {row:175, key:'mh_open',    label:'Hours Open',                       grp:'ชั่วโมงเดินเครื่อง'},
+  {row:176, key:'mh_sched',   label:'Hours Schedule Stop'},
+  {row:177, key:'mh_nocane',  label:'Hours Stopped No Cane'},
+  {row:178, key:'mh_avail',   label:'Hours Available'},
+  {row:179, key:'mh_milling', label:'Hours Stopped Milling House',     grp:'ชั่วโมงหยุดตามแผนก'},
+  {row:180, key:'mh_boiling', label:'Hours Stopped Boiling House'},
+  {row:181, key:'mh_power',   label:'Hours Stopped Power House'},
+  {row:182, key:'mh_boiler',  label:'Hours Stopped Boiler House'},
+  {row:183, key:'mh_other',   label:'Hours Stopped Other'},
+  {row:184, key:'mh_crush',   label:'Hours Actual Crushing',           grp:'ผลการเดินลูกหีบ'},
+  {row:185, key:'mh_bkdn',    label:'Number of Breakdown (เฉพาะลูกหีบ)'},
+  {row:186, key:'mh_mtbf',    label:'Mean Time Between Failures (MTBF)'},
+  {row:187, key:'mh_mttr',    label:'Mean Time To Repair (MTTR)'},
+  {row:188, key:'mh_me',      label:'% Mechanical Efficiency (%ME)'}
 ];
 const RIGHT3_ITEMS = [
   {row:161, key:'rsug_temp', label:'R Sugar : Temp.',          grp:'SUGAR CONDITION'},
@@ -3235,6 +3291,14 @@ function parseDailyExcel(wb, filename){
   const v2 = isDailyV2(wsReal);
   Object.assign(result, extractRowItems(ws,
     DIFF_ITEMS.map(it => v2 ? it : Object.assign({}, it, {row: it.oldRow})), 20, 21, 22, 23, null));
+  if(v2) Object.assign(result, extractRowItems(ws, MILL3_ITEMS, 20, 21, 22, 23, null));
+  // ไฟล์ก่อน 5 ธ.ค. 2026 ยังไม่มีบล็อก MILLING หน้า 3 → ชั่วโมงเอาจากบล็อกหน้า 1 (แถว 64-73 ชุดเดียวกัน)
+  // Breakdown / MTBF / MTTR / %ME ไม่มีในหน้า 1 จึงปล่อยว่าง
+  if(v2 && !/HOURS\s+OPEN/i.test(cvs(ws,175,17) || '')){
+    MILL3_ITEMS.forEach(it => ['today','week','period','month','todate'].forEach(s => { delete result[it.key+'_'+s]; }));
+    Object.assign(result, extractRowItems(ws, MILL3_ITEMS.slice(0,10).map((it,i)=>Object.assign({}, it, {row:64+i})), 12, 13, 14, 15, null));
+    result.mh_src = 'page1';
+  }
 
   // ── THIS MONTH ของฟิลด์หลัก ──
   MONTH_FIELDS.forEach(([key, row, col, f]) => {
@@ -4237,6 +4301,38 @@ async function sendEmailNotification(daily, water, stop, statusDiv){
 const SEASON = { label:'2026/27', code:'2026-27', from:'260601', to:'270531' };
 function inSeason(code){ return !!code && code >= SEASON.from && code <= SEASON.to; }
 
+/* แผนการผลิต ปี 2026/27 (Rev.00 27/11/2026) แถว 19 C.C.S และแถว 20 Yield % C.C.S
+   เป้าในไฟล์รายงาน (13.90 / 93.52) เป็นค่าทั้งฤดู — แดชบอร์ดใช้เป้าของ period ที่วันนั้นอยู่แทน
+   to = วันสุดท้ายของ period (YYMMDD) · วันหลัง P8 ใช้ P8 ต่อ · วันก่อน 1 ธ.ค. ใช้ P1 */
+const PLAN_PERIODS = [
+  {p:'P1', to:'261215', label:'1-15 DEC',  ccs:12.70, yccs:92.00},
+  {p:'P2', to:'261231', label:'16-31 DEC', ccs:13.25, yccs:92.00},
+  {p:'P3', to:'270115', label:'1-15 JAN',  ccs:13.50, yccs:93.00},
+  {p:'P4', to:'270131', label:'16-31 JAN', ccs:14.00, yccs:93.25},
+  {p:'P5', to:'270215', label:'1-15 FEB',  ccs:14.35, yccs:93.50},
+  {p:'P6', to:'270228', label:'16-28 FEB', ccs:14.50, yccs:94.00},
+  {p:'P7', to:'270315', label:'1-15 MAR',  ccs:15.00, yccs:95.00},
+  {p:'P8', to:'270325', label:'16-25 MAR', ccs:14.00, yccs:96.59}
+];
+function planTag(){ return (typeof D!=='undefined' && D && D._planP) ? ' ' + D._planP.split(' ')[0] : ''; }
+function planPeriod(code){
+  code = String(code||'');
+  if(!/^\d{6}$/.test(code)) return null;
+  return PLAN_PERIODS.find(x => code <= x.to) || PLAN_PERIODS[PLAN_PERIODS.length-1];
+}
+// เก็บเป้าทั้งฤดูจากรายงานไว้ที่ *_target_season แล้วแทน *_target ด้วยเป้าของ period (ทำครั้งเดียวต่อแถว)
+function applyPlanTargets(row){
+  if(!row || row._planP) return row;
+  const pp = planPeriod(row.fileDate);
+  if(!pp) return row;
+  row.ccs_target_season = row.ccs_target;
+  row.pctccs_target_season = row.pctccs_target;
+  row.ccs_target = pp.ccs.toFixed(2);
+  row.pctccs_target = pp.yccs.toFixed(2);
+  row._planP = pp.p + ' (' + pp.label + ')';
+  return row;
+}
+
 // cache แยกตามฤดู — ไม่งั้นข้อมูลฤดูก่อนที่ค้างในเบราว์เซอร์จะปนกับฤดูใหม่
 const ML_CACHE_KEY = 'mlSheetCache_' + SEASON.code;
 const ML_CACHE_TTL = 10 * 60 * 1000; // 10 นาที
@@ -4586,6 +4682,7 @@ function showDashboard(){
       if(window.innerWidth<=640) window.scrollTo(0,0);   // มือถือ: แถบเมนูอยู่ล่าง → เปิดแท็บใหม่ให้เริ่มจากบนสุด
       renderCharts();
       renderStopCharts();
+      if(this.dataset.tab==='mill3') renderMill3Charts();   // canvas ต้องมองเห็นก่อนถึงวัดขนาดได้
     };
   });
 
@@ -4648,7 +4745,7 @@ function loadRange(){
   let from=parseInt(document.getElementById('dateFrom').value);
   let to=parseInt(document.getElementById('dateTo').value);
   if(from>to){ let t=from; from=to; to=t; }
-  let last=dailyData[to];
+  let last=applyPlanTargets(dailyData[to]);
   D=JSON.parse(JSON.stringify(last));
   let count=to-from+1;
   let todayKeys=['cane_today','fiber_today','pol_today','ccs_today','burnt_today',
@@ -4689,6 +4786,7 @@ function loadRange(){
 function loadDate(idx){
   idx = parseInt(idx);
   if(idx<0 || idx>=dailyData.length) return;
+  dailyData.forEach(applyPlanTargets);   // แถวที่เพิ่งอัป/โหลดใหม่ก็ได้เป้า period ด้วย
   D=dailyData[idx];
   W=findWater(D.filename||D.fileDate||'');
   S=findStop(D.filename||D.fileDate||'');
@@ -4716,6 +4814,7 @@ function renderAll(){
   renderWaterTab();
   renderWaterTabCharts();
   renderStopTab();
+  renderMill3Tab();
   renderCharts();
   renderTrendChart();
   renderStopCharts();
@@ -4741,11 +4840,11 @@ function renderKPIs(){
   let sugarTag  = isRange ? `<span class="tag td">รวม ${sugarMain} ตัน</span>` : ``;
   let edlTag    = isRange ? `<span class="tag td">รวม ${edlMain} KWH</span>` : ``;
   let ccsTags   = isRange
-    ? `<span class="tag td">ค่าเฉลี่ย: ${D.ccs_todate||'—'}</span><span class="tag tgt">Target: ${D.ccs_target||'—'}</span>`
-    : `<span class="tag td">Todate: ${D.ccs_todate||'—'}</span><span class="tag tgt">Target: ${D.ccs_target||'—'}</span>`;
+    ? `<span class="tag td">ค่าเฉลี่ย: ${D.ccs_todate||'—'}</span><span class="tag tgt">Target${planTag()}: ${D.ccs_target||'—'}</span>`
+    : `<span class="tag td">Todate: ${D.ccs_todate||'—'}</span><span class="tag tgt">Target${planTag()}: ${D.ccs_target||'—'}</span>`;
   let yieldTags = isRange
-    ? `<span class="tag td">ค่าเฉลี่ย: ${D.pctccs_todate||'—'}%</span><span class="tag ${pn(D.pctccs_todate)<pn(D.pctccs_target)?'bad':'tgt'}">Target: ${D.pctccs_target||'—'}%</span>`
-    : `<span class="tag td">Todate: ${D.pctccs_todate||'—'}%</span><span class="tag ${pn(D.pctccs_todate)<pn(D.pctccs_target)?'bad':'tgt'}">Target: ${D.pctccs_target||'—'}%</span>`;
+    ? `<span class="tag td">ค่าเฉลี่ย: ${D.pctccs_todate||'—'}%</span><span class="tag ${pn(D.pctccs_todate)<pn(D.pctccs_target)?'bad':'tgt'}">Target${planTag()}: ${D.pctccs_target||'—'}%</span>`
+    : `<span class="tag td">Todate: ${D.pctccs_todate||'—'}%</span><span class="tag ${pn(D.pctccs_todate)<pn(D.pctccs_target)?'bad':'tgt'}">Target${planTag()}: ${D.pctccs_target||'—'}%</span>`;
 
   document.getElementById('kpiRow').innerHTML=`
     <div class="card kpi"><div class="stripe blue"></div>
@@ -4969,7 +5068,7 @@ function renderCaneTab(){
     <tr><td>Tons Cane Crushed</td><td class="v">${fvC(D.cane_today,0)}</td><td class="v">${fvC(D.cane_todate,0)}</td><td>${D.cane_target?fi(pn(D.cane_target)):'—'}</td><td>${stBadge(D.cane_todate,D.cane_target,'gt')}</td></tr>
     <tr><td>Fiber % Cane</td><td class="v">${fvC(D.fiber_today)}</td><td class="v">${fvC(D.fiber_todate)}</td><td>-</td><td></td></tr>
     <tr><td>Pol % Cane</td><td class="v">${fvC(D.pol_today)}</td><td class="v">${fvC(D.pol_todate)}</td><td>${D.pol_target||'—'}</td><td>${stBadge(D.pol_todate,D.pol_target,'gt')}</td></tr>
-    <tr><td>CCS of Factory</td><td class="v">${fvC(D.ccs_today)}</td><td class="v">${fvC(D.ccs_todate)}</td><td>${D.ccs_target||'—'}</td><td>${stBadge(D.ccs_todate,D.ccs_target,'gt')}</td></tr>
+    <tr><td>CCS of Factory</td><td class="v">${fvC(D.ccs_today)}</td><td class="v">${fvC(D.ccs_todate)}</td><td>${D.ccs_target||'—'}${D._planP?` <small style="color:var(--text3)" title="เป้าตามแผนการผลิต · เป้าทั้งฤดู ${D.ccs_target_season||'-'}">${D._planP}</small>`:''}</td><td>${stBadge(D.ccs_todate,D.ccs_target,'gt')}</td></tr>
     <tr><td>% Burnt Cane <span title="เป้าหมาย < 3% คำนวณจาก (อ้อยไฟไหม้ ÷ อ้อยทั้งหมด) × 100" style="cursor:help;color:var(--text3);font-size:11px;">ⓘ</span></td><td class="v">${fvC(D.burnt_today)}</td><td class="v">${fvC(D.burnt_todate)}</td><td>&lt; 3</td><td>${pn(D.burnt_todate)<=3?'<span class="st pass">Pass</span>':'<span class="st fail">Over</span>'}</td></tr>
     <tr><td>% Trash</td><td class="v">${fvC(D.trash_today)}</td><td class="v">${fvC(D.trash_todate)}</td><td>-</td><td></td></tr>
     <tr><td>ดินทราย : Weight (Ton)</td><td class="v">${fvC(D.soil_today,0)}</td><td class="v">${fvC(D.soil_todate,0)}</td><td>-</td><td></td></tr>
@@ -5013,7 +5112,7 @@ function renderCaneTab(){
     <tr><td>&nbsp;&nbsp;Pol % as TELQ Sugar</td><td class="v">${fvC(D.totsugar_pol_today)}</td><td class="v">${fvC(D.totsugar_pol_todate)}</td><td>&gt;99.2</td><td>${stBadge(D.totsugar_pol_todate,'99.2','gtpf')}</td></tr>
     <tr><td>&nbsp;&nbsp;% Cane as TELQ</td><td class="v">${fvC(D.pcttelq_today)}</td><td class="v">${fvC(D.pcttelq_todate)}</td><td>&gt;12.83</td><td>${stBadge(D.pcttelq_todate,'12.83','gtpf')}</td></tr>
     <tr><td>&nbsp;&nbsp;% Cane as 96 CCS</td><td class="v">${fvC(D.pct96_today)}</td><td class="v">${fvC(D.pct96_todate)}</td><td>&gt;97.46</td><td>${stBadge(D.pct96_todate,'97.46','gtpf')}</td></tr>
-    <tr><td>&nbsp;&nbsp;% Yield CCS</td><td class="v">${fvC(D.pctccs_today)}</td><td class="v">${fvC(D.pctccs_todate)}</td><td>&gt;93</td><td>${stBadge(D.pctccs_todate,'93','gtpf')}</td></tr>
+    <tr><td>&nbsp;&nbsp;% Yield CCS</td><td class="v">${fvC(D.pctccs_today)}</td><td class="v">${fvC(D.pctccs_todate)}</td><td>&gt;${D.pctccs_target||'93'}${D._planP?` <small style="color:var(--text3)">${D._planP.split(' ')[0]}</small>`:''}</td><td>${stBadge(D.pctccs_todate,D.pctccs_target||'93','gtpf')}</td></tr>
     </tbody></table></div>`;
 
   // ── Molasses KPI cards (เฉพาะค่าที่มี Target) ──
@@ -5065,6 +5164,7 @@ function hasCaneOnDate(fileDate){
 }
 function openTrendModal(paramKey, label, unit, color, targetVal, dailyTargetVal, source){
   document.getElementById('trendTitle').textContent = 'แนวโน้ม: ' + label;
+  document.getElementById('trendExtra').innerHTML = '';
   document.getElementById('trendOverlay').classList.remove('hidden');
 
   let srcArr = (source==='water') ? waterData : dailyData;
@@ -5072,7 +5172,9 @@ function openTrendModal(paramKey, label, unit, color, targetVal, dailyTargetVal,
     .sort((a,b)=>(a.fileDate||'').localeCompare(b.fileDate||''))
     .filter(d=>(d.fileDate||'') <= (D.fileDate||''));
   let labels = sorted.map(d=>formatDateCode(d.fileDate)||d.date||d.fileDate);
-  let todayVals = sorted.map(d=>hasCaneOnDate(d.fileDate) ? pn(d[paramKey+'_today']) : null);
+  // บางค่าไม่มี suffix _today (เช่น rs_brix, turbidity) → ใช้ค่าตามชื่อตรง ๆ
+  const dayVal = d => (d[paramKey+'_today']!==undefined && d[paramKey+'_today']!=='') ? d[paramKey+'_today'] : d[paramKey];
+  let todayVals = sorted.map(d=>hasCaneOnDate(d.fileDate) ? pn(dayVal(d)) : null);
   let todateVals = sorted.map(d=>pn(d[paramKey+'_todate']));
   let tv = pn(targetVal);
 
@@ -5574,45 +5676,56 @@ function qutAnalyse(){
       steps = a.steps; evd = qutEvidence(a.ev||[]);
     }
     const rangeTxt = lo!==null && hi!==null ? qutFmt(lo)+'–'+qutFmt(hi) : lo!==null ? '≥ '+qutFmt(lo) : '≤ '+qutFmt(hi);
-    if(!dir || !steps || !steps.length){ passed.push({k, name, v, td:x.td, rangeTxt, basis}); return; }
+    if(!dir || !steps || !steps.length){ passed.push({k, name, st, v, td:x.td, unit:(QUT_RULES[k]&&QUT_RULES[k].unit)||'', rangeTxt, basis, plant:pt, why, evd, ref, lo, hi, ok:true}); return; }
     const lim = dir==='low' ? lo : hi;
-    fails.push({k, name, st, v, td:x.td, unit:(QUT_RULES[k]&&QUT_RULES[k].unit)||'', dir, basis, rangeTxt, plant:pt,
+    fails.push({k, name, st, v, td:x.td, unit:(QUT_RULES[k]&&QUT_RULES[k].unit)||'', dir, basis, rangeTxt, plant:pt, lo, hi,
       gap:(dir==='low'?'ต่ำกว่า ':'สูงกว่า ')+qutFmt(lim)+' อยู่ '+qutFmt(Math.abs(v-lim)), why, steps, evd, ref, doubt});
   });
   return {fails, passed};
 }
+// ส่วนวิเคราะห์ QUT แบบช่องตัวเลข — กดช่องไหนเปิด pop-up รายละเอียด + กราฟเทรนด์ของค่านั้น
+let QUT_SHOWN = [];
+const qutEsc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 function renderQutAnalysis(){
   const {fails, passed} = qutAnalyse();
-  const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  const esc = qutEsc;
   const nQ = fails.filter(f=>f.basis==='qut').length;
-  const items = fails.map(f=>`
-    <details class="qut-item${f.basis==='qut'?' q':''}">
-      <summary>
-        <div class="top"><div class="nm">${esc(f.name)}</div><div class="vv">${qutFmt(f.v)}<small>${esc(f.unit)}${f.td?' (สะสม)':''}</small></div></div>
-        <div class="tags"><span class="qut-tag g">${esc(f.st)}</span>
-          <span class="qut-tag ${f.basis==='qut'?'q':'p'}">${f.basis==='qut'?'เกณฑ์ QUT '+esc(f.rangeTxt):'เป้าโรงงาน '+esc(f.rangeTxt)}</span>
-          ${f.basis==='qut'&&f.plant?`<span class="qut-tag">เป้าโรงงาน ${esc(f.plant)}</span>`:''}
-          <span class="qut-tag">${esc(f.gap)}</span></div>
-        <div class="first">${esc(f.steps[0])}</div>
-        <div class="more">▼ ดูเหตุผลและขั้นตอนทั้งหมด (${f.steps.length} ข้อ)</div>
-      </summary>
-      <div class="qut-body">
-        <h5>ทำไมสำคัญ</h5><div>${esc(f.why)}</div>
-        ${f.evd.length?`<h5>ค่าที่เกี่ยวข้องวันนี้</h5><div class="ev">${f.evd.map(e=>`<span>${esc(e)}</span>`).join('')}</div>`:''}
-        <h5>ขั้นตอนตามตำรา QUT</h5><ol>${f.steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol>
-        ${f.doubt?`<div class="doubt">${esc(f.doubt)}</div>`:''}
-        <div class="ref">อ้างอิง: ${esc(f.ref)}</div>
-      </div>
-    </details>`).join('');
+  QUT_SHOWN = fails.concat(passed);
+  const tile = (f, i) => `
+    <div class="qut-tile ${f.ok?'ok':(f.basis==='qut'?'q':'p')}" onclick="openQutPopup(${i})" title="กดเพื่อดูรายละเอียดและกราฟเทรนด์">
+      <div class="nm">${esc(f.name)}</div>
+      <div class="vv">${qutFmt(f.v)}<small>${esc(f.unit)}${f.td?' สะสม':''}</small></div>
+      <div class="rg">${f.ok?'✓ ':''}${f.basis==='qut'?'QUT':'เป้า'} ${esc(f.rangeTxt)}</div>
+    </div>`;
   return `
     <div class="sec" style="margin-top:18px"><div class="dot"></div>วิเคราะห์ประจำวันตามตำรา QUT</div>
     <div class="card">
       <div class="qut-head"><span>ตรวจ <b>${fails.length+passed.length}</b> ค่า · หลุดเกณฑ์ <b style="color:#ff9d9d">${fails.length}</b> ค่า</span>
         <span class="qut-tag q">เกณฑ์ QUT ${nQ}</span><span class="qut-tag p">เป้าโรงงาน + วิธีแก้ QUT ${fails.length-nQ}</span>
-        <span style="font-size:11px">กดแต่ละหัวข้อเพื่อดูเหตุผลและขั้นตอน</span></div>
-      ${fails.length?`<div class="qut-list">${items}</div>`:'<div style="font-family:Kanit;color:#a6f0bf">ทุกค่าที่ตรวจอยู่ในเกณฑ์</div>'}
-      ${passed.length?`<div class="qut-ok">อยู่ในเกณฑ์: ${passed.map(p=>`<span>${esc(p.name)} ${qutFmt(p.v)}</span>`).join('')}</div>`:''}
+        <span style="font-size:11px">กดที่ตัวเลขเพื่อดูเหตุผล ขั้นตอน และกราฟเทรนด์</span></div>
+      ${fails.length?`<div class="qut-grid">${fails.map((f,i)=>tile(f,i)).join('')}</div>`:'<div style="font-family:Kanit;color:#a6f0bf">ทุกค่าที่ตรวจอยู่ในเกณฑ์</div>'}
+      ${passed.length?`<div class="qut-sub">อยู่ในเกณฑ์</div><div class="qut-grid">${passed.map((p,j)=>tile(p,fails.length+j)).join('')}</div>`:''}
       <div class="ref" style="margin-top:10px;font-family:Kanit;font-size:11px;color:rgba(255,255,255,0.45)">ที่มา: QUT Raw Sugar Handbook (QUT / Sugar Research Institute · 18 เอกสาร "by QUT", Technic Friend · Mitr Phol) — ค่าเกณฑ์ QUT ส่วนใหญ่มาจากโรงงานในออสเตรเลีย ใช้คู่กับเป้าโรงงาน · ค่าที่ไม่มีของวันนี้ใช้ค่าสะสม</div>
+    </div>`;
+}
+function openQutPopup(i){
+  const f = QUT_SHOWN[i]; if(!f) return;
+  const esc = qutEsc;
+  const lim = f.lo!==null && f.lo!==undefined ? f.lo : (f.hi!==null && f.hi!==undefined ? f.hi : '');
+  openTrendModal(f.k, f.name, f.unit||'', '#4F9DFF', lim, '', 'daily');
+  document.getElementById('trendTitle').textContent = f.name + ' · ' + qutFmt(f.v) + (f.unit||'') + (f.td?' (สะสม)':'');
+  const steps = f.steps && f.steps.length ? `<h5>ขั้นตอนตามตำรา QUT</h5><ol>${f.steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol>` : '';
+  document.getElementById('trendExtra').innerHTML = `
+    <div class="qpop">
+      <div class="tags"><span class="t g">${esc(f.st||'')}</span>
+        <span class="t ${f.ok?'ok':(f.basis==='qut'?'q':'p')}">${f.basis==='qut'?'เกณฑ์ QUT ':'เป้าโรงงาน '}${esc(f.rangeTxt)}</span>
+        ${f.basis==='qut'&&f.plant?`<span class="t">เป้าโรงงาน ${esc(f.plant)}</span>`:''}
+        <span class="t ${f.ok?'ok':''}">${f.ok?'✓ อยู่ในเกณฑ์':esc(f.gap||'')}</span></div>
+      ${f.why?`<h5>ทำไมสำคัญ</h5><div>${esc(f.why)}</div>`:''}
+      ${f.evd&&f.evd.length?`<h5>ค่าที่เกี่ยวข้องวันนี้</h5><div class="ev">${f.evd.map(e=>`<span>${esc(e)}</span>`).join('')}</div>`:''}
+      ${steps}
+      ${f.doubt?`<div class="doubt">${esc(f.doubt)}</div>`:''}
+      ${f.ref?`<div class="ref">อ้างอิง: ${esc(f.ref)}</div>`:''}
     </div>`;
 }
 function renderProcessOverview(){
@@ -5717,6 +5830,43 @@ function renderJuiceTab(){
   const dWrap = document.getElementById('diffWrap');
   if(dWrap) dWrap.style.display = hasDiff ? '' : 'none';
   if(hasDiff) renderItemTable('diffTable', DIFF_ITEMS);
+}
+/* ─── รายงานลูกหีบ ─── */
+const MILL3_KPI_CARDS = [
+  {key:'mh_crush', label:'Hours Actual Crushing',  unit:'ชม.',   icon:'timer',          color:'#4F9DFF', stripe:'blue'},
+  {key:'mh_bkdn',  label:'Number of Breakdown',    unit:'ครั้ง', icon:'alert-triangle', color:'#EF4444', stripe:'red'},
+  {key:'mh_mtbf',  label:'MTBF',                   unit:'ชม.',   icon:'shield-check',   color:'#10B981', stripe:'green'},
+  {key:'mh_mttr',  label:'MTTR',                   unit:'ชม.',   icon:'wrench',         color:'#F59E0B', stripe:'orange'},
+  {key:'mh_me',    label:'% Mechanical Efficiency',unit:'%',     icon:'gauge',          color:'#A855F7', stripe:'purple'}
+];
+function hasMill3(d){ return !!d && d.mh_open_todate !== undefined && d.mh_open_todate !== ''; }
+function renderMill3Tab(){
+  const ok = hasMill3(D);
+  document.getElementById('mill3Empty').style.display = ok ? 'none' : '';
+  document.getElementById('mill3Body').style.display = ok ? '' : 'none';
+  if(!ok) return;
+  renderKpiCardRow('mill3KpiRow', MILL3_KPI_CARDS);
+  renderItemTable('mill3Table', MILL3_ITEMS);
+  if(document.getElementById('tab-mill3').classList.contains('active')) renderMill3Charts();
+}
+function renderMill3Charts(){
+  if(!hasMill3(D)) return;
+  const rows = dailyData.filter(d=>hasMill3(d) && (d.fileDate||'') <= (D.fileDate||''))
+    .sort((a,b)=>(a.fileDate||'').localeCompare(b.fileDate||''));
+  const labels = rows.map(d=>formatDateCode(d.fileDate)||d.fileDate);
+  const stopKeys = [['mh_milling','Milling','#EF4444'],['mh_boiling','Boiling','#F59E0B'],['mh_power','Power','#A855F7'],['mh_boiler','Boiler','#EC4899'],['mh_other','Other','#94A3B8']];
+  const nz = x => (x===undefined||x===null||String(x).trim()==='') ? null : pn(x);   // ไม่มีค่า ≠ ศูนย์
+  const tick = {font:{family:'Kanit',size:10},color:'rgba(255,255,255,0.7)'}, grid = {color:'rgba(255,255,255,0.06)'};
+  const legend = {labels:{font:{family:'Kanit',size:11},usePointStyle:true,color:'rgba(255,255,255,0.75)'}};
+  makeChart('cMill3Hours','bar',{labels, datasets:[
+    {label:'หีบจริง', data:rows.map(d=>pn(d.mh_crush_today)), backgroundColor:'#4F9DFF', stack:'h', borderRadius:4},
+    ...stopKeys.map(([k,l,c])=>({label:'หยุด '+l, data:rows.map(d=>pn(d[k+'_today'])), backgroundColor:c, stack:'h'}))
+  ]},{plugins:{legend}, scales:{x:{stacked:true,ticks:tick,grid:{display:false}}, y:{stacked:true,max:24,ticks:tick,grid}}});
+  makeChart('cMill3Me','line',{labels, datasets:[
+    {label:'%ME สะสม', data:rows.map(d=>nz(d.mh_me_todate)), borderColor:'#A855F7', backgroundColor:'#A855F722', borderWidth:2.5, tension:0.3, yAxisID:'y'},
+    {label:'MTTR สะสม (ชม.)', data:rows.map(d=>nz(d.mh_mttr_todate)), borderColor:'#F59E0B', borderDash:[6,4], borderWidth:2, tension:0.3, yAxisID:'y1'}
+  ]},{plugins:{legend}, scales:{x:{ticks:tick,grid:{display:false}}, y:{position:'left',suggestedMin:95,max:100,ticks:tick,grid},
+    y1:{position:'right',beginAtZero:true,ticks:tick,grid:{display:false}}}});
 }
 function renderJuiceTabCharts(){
   let sortedD = dailyData.slice().sort((a,b)=>(a.fileDate||'').localeCompare(b.fileDate||'')).filter(d=>(d.fileDate||'')<=(D&&D.fileDate||''));
