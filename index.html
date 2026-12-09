@@ -238,12 +238,18 @@ body.dashboard-bg #trendOverlay .gauge-l { color:#7b8fa3; }
 }
 .tab-nav::-webkit-scrollbar { display:none; }
 .tab-btn {
-  padding:14px 20px; background:transparent; border:none;
+  padding:13px 10px; background:transparent; border:none;
   font-family:'Kanit'; font-size:13.5px; font-weight:400;
   color:var(--text3); cursor:pointer;
   border-bottom:3px solid transparent;
   transition:all .25s; white-space:nowrap;
-  display:flex; align-items:center; gap:8px;
+  display:flex; align-items:center; justify-content:center; gap:7px;
+  flex:1 1 auto;   /* 8 แท็บแบ่งความกว้างเท่า ๆ กันให้พอดีแถว */
+}
+/* จอกลาง (โน้ตบุ๊ก/ซูมเยอะ) — ชื่อเต็มยาวเกินแถว ใช้ชื่อย่อแทน · มือถือมีกฎของตัวเองด้านล่าง */
+@media (min-width:641px) and (max-width:1500px){
+  .tab-full { display:none; }
+  .tab-short { display:inline !important; }
 }
 .tab-btn:hover { color:var(--primary); background:rgba(21,101,192,0.04); }
 .tab-btn.active { color:var(--primary); border-bottom-color:var(--primary); font-weight:600; }
