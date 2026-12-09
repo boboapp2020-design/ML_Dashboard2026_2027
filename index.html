@@ -384,12 +384,13 @@ html, body { max-width:100%; overflow-x:hidden; }
 .hide-mobile { display:inline; }
 /* โหมดแอป: เปิดเฉพาะ Dashboard — ไม่มีปุ่มกลับหน้าแรก (หน้าแรกมีอัปโหลด) */
 body.app-mode #btnGoHome { display:none !important; }
-.install-app { margin:22px auto 0; text-align:center; font-family:'Kanit',sans-serif; }
-.install-app button { display:inline-flex; align-items:center; gap:8px; padding:10px 20px; border-radius:24px;
-  border:1px solid rgba(21,101,192,.35); background:#fff; color:#0D47A1; font:600 14px 'Kanit',sans-serif;
-  cursor:pointer; box-shadow:0 4px 14px rgba(13,71,161,.12); }
-.install-app button:hover { background:#f5f8ff; }
-.install-app .ia-hint { margin-top:8px; font-size:12.5px; color:#5b6f8a; line-height:1.7; }
+.install-app { margin:-18px auto 22px; text-align:center; font-family:'Kanit',sans-serif; }
+.install-app button { display:inline-flex; align-items:center; gap:7px; padding:7px 16px; border-radius:20px;
+  border:1px solid rgba(120,180,255,.45); background:rgba(21,101,192,.28); color:#fff; font:500 13px 'Kanit',sans-serif;
+  cursor:pointer; backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px); transition:background .15s; }
+.install-app button:hover { background:rgba(21,101,192,.5); }
+.install-app .ia-hint { margin:8px auto 0; max-width:420px; font-size:12.5px; color:rgba(255,255,255,.8); line-height:1.7; }
+.install-app .ia-hint:empty { display:none; }
 body.app-mode .install-app { display:none; }
 .tab-short { display:none; }
 
@@ -778,7 +779,7 @@ body.app-mode .install-app { display:none; }
 
 /* ─── HOME PAGE ─── */
 .home-page {
-  height:100vh;
+  min-height:100vh;   /* เดิม height:100vh — เนื้อหายาวกว่าจอแล้วหัวถูกตัด/ท้ายทับ footer */
   display:flex; align-items:center; justify-content:center;
   padding:20px 24px;
   position:relative;
@@ -1643,6 +1644,11 @@ body.upload-bg .upload-item .ui-status.loading { color:#79c3ff; }
     <div class="welcome-logo"><img src="assets/logo.png" alt="Mitr Phol Logo"></div>
     <h2>Mitr Lao Sugar Dashboard<span class="idash-badge"><svg viewBox="0 0 152 44" xmlns="http://www.w3.org/2000/svg"><rect x="0" y="24" width="8" height="20" rx="3" fill="#1E49E2"/><rect x="12" y="15" width="8" height="29" rx="3" fill="#3D6EF7"/><rect x="24" y="7" width="8" height="37" rx="3" fill="#6D97F8"/><rect x="36" y="0" width="8" height="44" rx="3" fill="#A8C3FB"/><text x="50" y="36" font-family="Inter,Arial,sans-serif" font-weight="800" font-size="38" fill="#1D49DB">iDash</text></svg></span></h2>
     <p class="welcome-sub">ระบบรายงานผลการผลิตน้ำตาลทราย ประจำฤดูหีบ <span class="season-label">2026/27</span></p>
+    <!-- ปุ่มติดตั้งแอปอยู่เหนือการ์ด — เดิมอยู่ใต้การ์ดแล้วไปซ้อนกับ footer -->
+    <div class="install-app" id="installApp" style="display:none">
+      <button type="button" onclick="installApp()"><i data-lucide="smartphone" style="width:15px;height:15px"></i> ติดตั้งแอปบนมือถือ</button>
+      <div class="ia-hint" id="installHint"></div>
+    </div>
     <div class="home-cards">
       <div class="home-card" onclick="goUpload()">
         <div class="hc-icon"><i data-lucide="upload-cloud"></i></div>
@@ -1662,10 +1668,6 @@ body.upload-bg .upload-item .ui-status.loading { color:#79c3ff; }
         <p>คู่มือทำความเข้าใจค่าพารามิเตอร์<br>ในรายงาน แบ่งตามแผนกอย่างละเอียด</p>
         <span class="hc-badge">เปิดคู่มือ</span>
       </div>
-    </div>
-    <div class="install-app" id="installApp" style="display:none">
-      <button type="button" onclick="installApp()"><i data-lucide="smartphone" style="width:16px;height:16px"></i> ติดตั้งแอป Dashboard บนมือถือ</button>
-      <div class="ia-hint" id="installHint"></div>
     </div>
   </div>
 </div>
