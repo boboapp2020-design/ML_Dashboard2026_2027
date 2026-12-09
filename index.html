@@ -1700,7 +1700,7 @@ body.upload-bg .upload-item .ui-status.loading { color:#79c3ff; }
   <p style="text-align:center;font-family:'Kanit';font-size:12px;color:rgba(255,255,255,0.45);margin:8px 0 0;">รายชื่อผู้รับ Email จัดการได้ที่ Tab <strong style="color:rgba(255,255,255,0.65);">EmailList</strong> ใน Google Sheet</p>
 
   <div class="upload-rule">
-    <strong>กฎ:</strong> ต้องอัปโหลดครบ 3 ไฟล์ (Daily + Water + Stoptime) วันที่เดียวกัน | ยกเว้น Water Report อัปโหลดเดี่ยวได้
+    <strong>กฎ:</strong> ต้องอัปโหลดครบ 3 ไฟล์ (Daily + Water + Stoptime) วันที่เดียวกัน | ยกเว้น Water Report อัปโหลดเดี่ยวได้ และไฟล์ฉบับแก้ไข (ชื่อลงท้าย R1/R2) อัปเฉพาะไฟล์ที่แก้ได้
   </div>
 
   <div class="upload-status" id="uploadStatus"></div>
@@ -3883,7 +3883,13 @@ function handleSlotDrop(event, type){
 function updateUploadButton(){
   let btn = document.getElementById('btnUpload');
   let hasD = stagedDaily !== null, hasW = stagedWater !== null, hasS = stagedStop !== null;
-  if(hasD && hasW && hasS){
+  // ฉบับแก้ไข (R1/R2) ทับวันที่มีอยู่แล้ว — อัปเฉพาะไฟล์ที่แก้ได้ ไม่ต้องครบ 3 ไฟล์
+  const staged = [stagedDaily, stagedWater, stagedStop].filter(Boolean);
+  const allRev = staged.length > 0 && staged.every(f => fileRevision(f.name) > 0);
+  if(allRev && !(hasD && hasW && hasS)){
+    btn.disabled = false;
+    btn.textContent = 'อัปโหลดฉบับแก้ไข (ทับข้อมูลวันเดิม)';
+  } else if(hasD && hasW && hasS){
     btn.disabled = false;
     btn.textContent = 'อัปโหลดและดู Dashboard';
   } else if(hasW && !hasD && !hasS){
@@ -3894,7 +3900,7 @@ function updateUploadButton(){
     btn.textContent = 'อัปโหลดและดู Dashboard';
   } else {
     btn.disabled = true;
-    btn.textContent = 'ต้องอัปโหลดครบ 3 ไฟล์ (หรือ Water ไฟล์เดียว)';
+    btn.textContent = 'ต้องอัปโหลดครบ 3 ไฟล์ (หรือ Water ไฟล์เดียว / ฉบับแก้ไข R1)';
   }
 }
 
