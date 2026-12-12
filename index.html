@@ -3329,13 +3329,21 @@ function parseWaterExcel(wb, filename){
   if(!ws) return null;
 
   let dateCode = fileToDateCode(filename);
-  let dateVal = cvs(ws,3,3) || cvs(ws,2,3) || '';
+  // Date: 2026/27 layout has the label "ประจำวันที่" in C2 and the date serial in D2 — take the first
+  // candidate cell that is really a date, never the label; fall back to the file's yymmdd code.
+  let dateVal = [[2,4],[3,4],[3,3],[2,3]].map(([r,c]) => cvs(ws,r,c)).find(s => /^\d{1,2}\/\d{1,2}\/\d{4}$/.test(s)) || '';
+  if(!dateVal && /^\d{6}$/.test(String(dateCode||''))){
+    const dc = String(dateCode);
+    dateVal = dc.slice(4,6)+'/'+dc.slice(2,4)+'/20'+dc.slice(0,2);
+  }
+  // Report no.: K2 in the 2026/27 layout ("ฉบับที่" label sits in I2); older layouts used N3/N2.
+  let reportNo = [[2,11],[3,14],[2,14]].map(([r,c]) => cvs(ws,r,c).trim()).find(s => /^\d+$/.test(s)) || '';
 
   let result = {
     filename: filename,
     fileDate: dateCode,
     date: dateVal,
-    reportNo: cvs(ws,3,14) || cvs(ws,2,14) || '',
+    reportNo: reportNo,
     // TG / Electricity (col 12=L=Today, 14=N=Todate) — fixed rows 5-13, independent of boiler count
     tg_kwh_today: fmtNum(cv(ws,5,12)), tg_kwh_todate: fmtNum(cv(ws,5,14)),
     tg_proc_today: fmtNum(cv(ws,6,12)), tg_proc_todate: fmtNum(cv(ws,6,14)),
@@ -3359,6 +3367,23 @@ function parseWaterExcel(wb, filename){
     result.moist_today = cvn(ws,moistRow,3);
     result.moist_todate = cvn(ws,moistRow,5);
   }
+  // ── BOILER section (col A label, C=Today, E=Todate): total "Steam Produced (Bioler No.1-3)" + per boiler.
+  // Labels spell "Bioler" and the boiler count varies (2 vs 3), so match by regex per row, not fixed rows.
+  for(let r=4; r<=20; r++){
+    const lab = cvs(ws,r,1).toLowerCase().replace(/\s+/g,' ');
+    if(!lab.includes('steam')) continue;
+    const isProd = lab.includes('produced'), isFlow = lab.includes('flow');
+    if(!isProd && !isFlow) continue;
+    const m = lab.match(/no\.?\s*([\d\s\-–,]+)\)/);
+    if(!m) continue;
+    const ids = m[1].replace(/\s/g,'');
+    const prefix = /[-–,]/.test(ids) ? (isProd ? 'steam' : 'avgsteam')
+                 : /^[123]$/.test(ids) ? ('b'+ids+(isProd ? '' : '_avg')) : null;
+    if(!prefix) continue;
+    result[prefix+'_today']  = isProd ? fmtNum(cv(ws,r,3)) : cvn(ws,r,3);
+    result[prefix+'_todate'] = isProd ? fmtNum(cv(ws,r,5)) : cvn(ws,r,5);
+  }
+
   let ksbRow = findRowByLabel(ws, ['steam','bagasse'], 5, 30, 1);
   if(ksbRow > 0){
     result.kgsteambag_today = cvn(ws,ksbRow,3);
