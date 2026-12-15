@@ -2473,6 +2473,24 @@ body.upload-bg .upload-item .ui-status.loading { color:#79c3ff; }
   </div>
 </div>
 
+<!-- PIN ก่อนเข้า Dashboard (6 หลัก) -->
+<div class="overlay hidden" id="dashPinOverlay" role="dialog" aria-modal="true" aria-labelledby="dashPinTitle">
+  <div class="overlay-box" style="max-width:340px">
+    <div style="font-size:38px;margin-bottom:6px">🔒</div>
+    <h3 id="dashPinTitle">ใส่ PIN เพื่อเข้า Dashboard</h3>
+    <p style="margin-bottom:16px">กรอกรหัส PIN 6 หลัก</p>
+    <input type="password" id="dashPinInput" inputmode="numeric" maxlength="6" autocomplete="off" aria-label="PIN 6 หลัก"
+      oninput="this.value=this.value.replace(/[^0-9]/g,'');if(this.value.length===6)checkDashPin()" onkeydown="if(event.key==='Enter')checkDashPin()"
+      style="width:210px;text-align:center;letter-spacing:12px;font-size:26px;font-family:'Inter';
+             padding:10px 0 10px 12px;border:2px solid var(--border);border-radius:12px;outline:none">
+    <div id="dashPinError" role="alert" style="display:none;color:#EF4444;font-family:'Kanit';font-size:12.5px;margin-top:10px">PIN ไม่ถูกต้อง</div>
+    <div style="display:flex;gap:8px;margin-top:18px">
+      <button onclick="closeDashPin()" style="flex:1;padding:11px;border-radius:10px;border:1px solid var(--border);background:#fff;color:var(--text2);font-family:'Kanit';cursor:pointer">ยกเลิก</button>
+      <button onclick="checkDashPin()" style="flex:1;padding:11px;border-radius:10px;border:none;background:var(--primary);color:#fff;font-family:'Kanit';font-weight:600;cursor:pointer">เข้าดู</button>
+    </div>
+  </div>
+</div>
+
 <div class="overlay hidden" id="loadingOverlay">
   <div class="overlay-box">
     <div class="truck-scene">
@@ -3669,7 +3687,9 @@ function showUploadSuccess(dateLabel, fileCount){
 }
 function closeUploadSuccess(){
   document.getElementById('usuccessBg').style.display = 'none';
-  if(dailyData.length>0 || waterData.length>0) showDashboard();
+  if(dailyData.length>0 || waterData.length>0){
+    if(dashUnlocked()) showDashboard(); else askDashPin(showDashboard);
+  }
 }
 
 /* ═══════════════════════════════════════════════════════════════
@@ -3804,7 +3824,47 @@ async function prefetchForValidation(){
   } catch(e){}
 }
 
+/* PIN ก่อนเข้า Dashboard — ใส่ครั้งเดียวต่อเครื่อง (จำใน localStorage) เปลี่ยน PIN = เปลี่ยน hash แล้วทุกเครื่องถูกถามใหม่
+   เก็บเป็น SHA-256 ของ 'ml-dash-2627:'+PIN เพราะ repo เปิดสาธารณะ · กันคนทั่วไปเท่านั้น ไม่ได้ล็อกฐานข้อมูล
+   หน้าอัปโหลด (goUploadReal) และ iDash / MOIS ที่ดึงจาก Apps Script ไม่ผ่านด่านนี้ */
+const DASH_PIN_HASH = 'affeb2416be92fca4732eb43963e949ace1c3e8ca85bc87c2e2de2641f82bdd4';
+let __dashPinNext = null, __dashUnlocked = false;
+function dashUnlocked(){
+  if(__dashUnlocked) return true;
+  try { return localStorage.getItem('ml_dash_pin') === DASH_PIN_HASH; } catch(e){ return false; }
+}
+function askDashPin(next){
+  __dashPinNext = next;
+  document.getElementById('dashPinInput').value = '';
+  document.getElementById('dashPinError').style.display = 'none';
+  document.getElementById('dashPinOverlay').classList.remove('hidden');
+  setTimeout(()=>document.getElementById('dashPinInput').focus(), 50);
+}
+function closeDashPin(){
+  __dashPinNext = null;
+  document.getElementById('dashPinOverlay').classList.add('hidden');
+}
+async function checkDashPin(){
+  const inp = document.getElementById('dashPinInput');
+  const pin = inp.value;
+  if(!__dashPinNext) return;
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('ml-dash-2627:' + pin));
+  const hex = [...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,'0')).join('');
+  const next = __dashPinNext;
+  if(!next) return;   // กดยกเลิก หรือผ่านไปแล้วระหว่างรอ
+  if(hex !== DASH_PIN_HASH){
+    document.getElementById('dashPinError').style.display = 'block';
+    inp.value = ''; inp.focus();
+    return;
+  }
+  __dashUnlocked = true;
+  try { localStorage.setItem('ml_dash_pin', DASH_PIN_HASH); } catch(e){}
+  closeDashPin();
+  next();
+}
+
 async function goViewDashboard(){
+  if(!dashUnlocked()){ askDashPin(goViewDashboard); return; }
   document.getElementById('homePage').classList.add('hidden');
   document.getElementById('uploadPage').classList.add('hidden');
   document.getElementById('appHeader').style.display='flex';
@@ -7211,7 +7271,7 @@ document.addEventListener('DOMContentLoaded',function(){
   document.querySelectorAll('.season-label').forEach(el=>{ el.textContent = SEASON.label; });
   if(APP_MODE){
     document.body.classList.add('app-mode');
-    try { goViewDashboard(); } catch(e){ try { goHome(); } catch(_){} }
+    try { if(!dashUnlocked()) goHome(); goViewDashboard(); } catch(e){ try { goHome(); } catch(_){} }
   } else {
     try { goHome(); } catch(e){}
   }
