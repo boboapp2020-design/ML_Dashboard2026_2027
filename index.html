@@ -4414,7 +4414,21 @@ function planPeriod(code){
   return PLAN_PERIODS.find(x => code <= x.to) || PLAN_PERIODS[PLAN_PERIODS.length-1];
 }
 // เก็บเป้าทั้งฤดูจากรายงานไว้ที่ *_target_season แล้วแทน *_target ด้วยเป้าของ period (ทำครั้งเดียวต่อแถว)
+/* % Trash — แถว Trash ในรายงานเป็น 0 ทุกวัน ผู้ใช้สั่ง (24/12/2026) ให้คิดจาก สิ่งเจือปน (ดินทราย, ตัน) ÷ อ้อยเข้าหีบ (ตัน) × 100
+   ทำทั้งวัน / เดือน / สะสม เหมือน MOIS · ไม่มีน้ำหนักหรืออ้อย = เว้นว่าง · ค่าเดิมจากรายงานเก็บไว้ที่ trash_*_report */
+function applyTrashPct(row){
+  if(!row || row._trashCalc) return row;
+  const n = v => { const x = parseFloat(String(v==null?'':v).replace(/,/g,'')); return isFinite(x) ? x : null; };
+  ['today','month','todate'].forEach(sfx => {
+    const soil = n(row['soil_'+sfx]), cane = n(row['cane_'+sfx]);
+    row['trash_'+sfx+'_report'] = row['trash_'+sfx];
+    row['trash_'+sfx] = (soil != null && cane) ? (soil / cane * 100).toFixed(2) : '';
+  });
+  row._trashCalc = true;
+  return row;
+}
 function applyPlanTargets(row){
+  applyTrashPct(row);
   if(!row || row._planP) return row;
   const pp = planPeriod(row.fileDate);
   if(!pp) return row;
@@ -5163,7 +5177,7 @@ function renderCaneTab(){
     <tr><td>Pol % Cane</td><td class="v">${fvC(D.pol_today)}</td><td class="v">${fvC(D.pol_todate)}</td><td>${D.pol_target||'—'}</td><td>${stBadge(D.pol_todate,D.pol_target,'gt')}</td></tr>
     <tr><td>CCS of Factory</td><td class="v">${fvC(D.ccs_today)}</td><td class="v">${fvC(D.ccs_todate)}</td><td>${D.ccs_target||'—'}${D._planP?` <small style="color:var(--text3)" title="เป้าตามแผนการผลิต · เป้าทั้งฤดู ${D.ccs_target_season||'-'}">${D._planP}</small>`:''}</td><td>${stBadge(D.ccs_todate,D.ccs_target,'gt')}</td></tr>
     <tr><td>% Burnt Cane <span title="เป้าหมาย < 3% คำนวณจาก (อ้อยไฟไหม้ ÷ อ้อยทั้งหมด) × 100" style="cursor:help;color:var(--text3);font-size:11px;">ⓘ</span></td><td class="v">${fvC(D.burnt_today)}</td><td class="v">${fvC(D.burnt_todate)}</td><td>&lt; 3</td><td>${pn(D.burnt_todate)<=3?'<span class="st pass">Pass</span>':'<span class="st fail">Over</span>'}</td></tr>
-    <tr><td>% Trash</td><td class="v">${fvC(D.trash_today)}</td><td class="v">${fvC(D.trash_todate)}</td><td>-</td><td></td></tr>
+    <tr><td>% Trash <span style="font-size:11px;color:var(--text2)">(สิ่งเจือปน ÷ อ้อยเข้าหีบ)</span></td><td class="v">${fvC(D.trash_today)}</td><td class="v">${fvC(D.trash_todate)}</td><td>-</td><td></td></tr>
     <tr><td>ดินทราย : Weight (Ton)</td><td class="v">${fvC(D.soil_today,0)}</td><td class="v">${fvC(D.soil_todate,0)}</td><td>-</td><td></td></tr>
     </tbody></table></div>`;
 
