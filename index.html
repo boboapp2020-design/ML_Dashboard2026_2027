@@ -3461,6 +3461,17 @@ function parseWaterExcel(wb, filename){
     });
   }
 
+  // ── Sugar Content ของ Condenser (In / Out process) — ตารางบน: หัวคอลัมน์ "Condenser (In process)" (C,D) / "(Out process)" (E,F)
+  //    แถว "* Sugar Content" แถวแรกใต้หัวตารางนั้น (แถว 32 ในฟอร์ม 2026/27) · แถว Sugar Content แถวที่สองเป็นของ CONDENSATE / WASTE WATER
+  let cdHdr = findRowByLabel(ws, 'condenser (in', 5, 40, 3);
+  if(cdHdr > 0){
+    let cdRow = findRowByLabel(ws, 'sugar content', cdHdr + 1, cdHdr + 25, 1);
+    if(cdRow > 0){
+      result.condIn_today  = cvn(ws,cdRow,3); result.condIn_todate  = cvn(ws,cdRow,4);
+      result.condOut_today = cvn(ws,cdRow,5); result.condOut_todate = cvn(ws,cdRow,6);
+    }
+  }
+
   // ── Sugar Content — Condensate & Waste Water: anchor "CONDENSATE WATER", fixed offset +3 for data row ──
   let condAnchor = findRowByLabel(ws, 'CONDENSATE', 15, 45, 1);
   if(condAnchor < 0) condAnchor = findRowByLabel(ws, 'CONDENSATE', 15, 45, 3);
