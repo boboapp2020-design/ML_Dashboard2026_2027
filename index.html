@@ -3183,6 +3183,13 @@ function parseDailyExcel(wb, filename){
   let dateVal = cvs(ws,3,4);
   if(dateVal.includes('#')) dateVal = filename.replace('Daily Report ','').replace('.xlsx','');
 
+  /* CLARIFYING STATION (ฝั่งขวา) — หาแถวหัวข้อจากชื่อ ไม่ล็อกเลขแถว
+     ฟอร์มเดิมหัวข้ออยู่แถว 32 · ตั้งแต่ 25/12/2026 แทรกแถว "TOTAL SUGAR INCLUDE STOCK % CCS" ที่แถว 26 ทำให้แถว 26-60 เลื่อนลง 1 */
+  let csRow = -1;
+  for(let c=15; c<=20 && csRow<0; c++) csRow = findRowByLabel(ws, 'clarifying station', 26, 42, c);
+  const csOff = csRow > 0 ? csRow - 32 : 0;
+  const cvR = (r,c) => cvn(ws, r + csOff, c), cvRs = (r,c) => cvs(ws, r + csOff, c);
+
   let result = {
     filename: filename,
     fileDate: dateCode,
@@ -3254,24 +3261,24 @@ function parseDailyExcel(wb, filename){
     ph_clar_today: cvn(ws,14,12), ph_clar_todate: cvn(ws,14,15),
     ph_syrup_today: cvn(ws,20,12), ph_syrup_todate: cvn(ws,20,15),
     // Clarifying Station (col 20=T)
-    fej_brix: cvn(ws,33,20), fej_pol: cvn(ws,34,20), fej_purity: cvn(ws,35,20),
-    mj_brix: cvn(ws,37,20), mj_pol: cvn(ws,38,20), mj_purity: cvn(ws,39,20),
+    fej_brix: cvR(33,20), fej_pol: cvR(34,20), fej_purity: cvR(35,20),
+    mj_brix: cvR(37,20), mj_pol: cvR(38,20), mj_purity: cvR(39,20),
     /* แถวจริงของ CLARIFYING STATION (คอลัมน์ T = TO-DAY ตามหัวตารางแถว 5):
        33-36 FEJ · 37-40 MJ · 41 MJ Phosphate · 42-44 Last Exp. Juice
        45-48 Clarified Juice · 49 Turbidity · 53-54 Mud Filtrate · 55-56 Raw Syrup */
-    cj_brix: cvn(ws,45,20), cj_pol: cvn(ws,46,20), cj_purity: cvn(ws,47,20),
-    rs_brix: cvn(ws,55,20), rs_purity: cvn(ws,56,20),
+    cj_brix: cvR(45,20), cj_pol: cvR(46,20), cj_purity: cvR(47,20),
+    rs_brix: cvR(55,20), rs_purity: cvR(56,20),
     /* Clarified Juice อ่านตรงจากเซลล์ — คอลัมน์ T = TO-DAY (หัวตารางแถว 5)
        กลุ่ม CLARIFIED JUICE จริงอยู่แถว 45/46/47 ส่วน 41/42/43 คือ
        PHOSPHATE กับ LAST EXP. JUICE คนละกลุ่มกัน                        */
-    turbidity: cvn(ws,49,20),            // T49  น้ำอ้อยใสขุ่นแค่ไหน (วันนี้)
-    turbidity_todate: cvn(ws,49,23),     // W49  สะสม
-    turbidity_target: cvs(ws,49,24),     // X49  "<10"
-    cj_purity_real: cvn(ws,47,20),       // T47  Purity น้ำอ้อยใส
-    mj_purity_real: cvn(ws,39,20),       // T39  Purity น้ำอ้อยรวม
+    turbidity: cvR(49,20),            // T49  น้ำอ้อยใสขุ่นแค่ไหน (วันนี้)
+    turbidity_todate: cvR(49,23),     // W49  สะสม
+    turbidity_target: cvRs(49,24),     // X49  "<10"
+    cj_purity_real: cvR(47,20),       // T47  Purity น้ำอ้อยใส
+    mj_purity_real: cvR(39,20),       // T39  Purity น้ำอ้อยรวม
     purity_rise: (function(){
       // Purity Rise = CJ − MJ : การทำใสควรดึง Purity ขึ้น ถ้าติดลบแปลว่าผิดปกติ
-      let cj = cvn(ws,47,20), mj = cvn(ws,39,20);
+      let cj = cvR(47,20), mj = cvR(39,20);
       let c = parseFloat(cj), m = parseFloat(mj);
       return (isNaN(c) || isNaN(m)) ? '' : (c - m).toFixed(2);
     })(),
@@ -3318,6 +3325,16 @@ function parseDailyExcel(wb, filename){
   Object.assign(result, extractRowItems(ws,
     DIFF_ITEMS.map(it => v2 ? it : Object.assign({}, it, {row: it.oldRow})), 20, 21, 22, 23, null));
   if(v2) Object.assign(result, extractRowItems(ws, MILL3_ITEMS, 20, 21, 22, 23, null));
+  /* ตั้งแต่ 25/12/2026: TOTAL SUGAR INCLUDE STOCK % CCS (ฝั่งขวาแถว 26 มีแต่ TO-DATE) และแถว 157 ไม่มีค่า TO-DATE แล้ว
+     → เก็บเป็น tsis_pctccs_todate และใช้แทน diff_yield_todate เมื่อแถว 157 ว่าง (บอท iDash / MOIS อ่านช่องนี้) */
+  if(csOff > 0){
+    let tsRow = -1;
+    for(let c=15; c<=20 && tsRow<0; c++) tsRow = findRowByLabel(ws, ['include stock', '% ccs'], 24, 30, c);
+    if(tsRow > 0){
+      result.tsis_pctccs_todate = cvn(ws, tsRow, 23);
+      if(!result.diff_yield_todate) result.diff_yield_todate = result.tsis_pctccs_todate;
+    }
+  }
   // ไฟล์ก่อน 5 ธ.ค. 2026 ยังไม่มีบล็อก MILLING หน้า 3 → ชั่วโมงเอาจากบล็อกหน้า 1 (แถว 64-73 ชุดเดียวกัน)
   // Breakdown / MTBF / MTTR / %ME ไม่มีในหน้า 1 จึงปล่อยว่าง
   if(v2 && !/HOURS\s+OPEN/i.test(cvs(ws,175,17) || '')){
@@ -4414,7 +4431,7 @@ function planPeriod(code){
   return PLAN_PERIODS.find(x => code <= x.to) || PLAN_PERIODS[PLAN_PERIODS.length-1];
 }
 // เก็บเป้าทั้งฤดูจากรายงานไว้ที่ *_target_season แล้วแทน *_target ด้วยเป้าของ period (ทำครั้งเดียวต่อแถว)
-/* % Trash — แถว Trash ในรายงานเป็น 0 ทุกวัน ผู้ใช้สั่ง (24/12/2026) ให้คิดจาก สิ่งเจือปน (ดินทราย, ตัน) ÷ อ้อยเข้าหีบ (ตัน) × 100
+/* % Trash — แถว Trash ในรายงานเป็น 0 ทุกวันจนถึง 24/12/2026 ผู้ใช้สั่ง (24/12/2026) ให้คิดจาก สิ่งเจือปน (ดินทราย, ตัน) ÷ อ้อยเข้าหีบ (ตัน) × 100
    ทำทั้งวัน / เดือน / สะสม เหมือน MOIS · ไม่มีน้ำหนักหรืออ้อย = เว้นว่าง · ค่าเดิมจากรายงานเก็บไว้ที่ trash_*_report */
 function applyTrashPct(row){
   if(!row || row._trashCalc) return row;
@@ -4422,6 +4439,7 @@ function applyTrashPct(row){
   ['today','month','todate'].forEach(sfx => {
     const soil = n(row['soil_'+sfx]), cane = n(row['cane_'+sfx]);
     row['trash_'+sfx+'_report'] = row['trash_'+sfx];
+    if(n(row['trash_'+sfx]) > 0) return;   // ตั้งแต่ 25/12/2026 รายงานมีค่า % Trash จริงแล้ว → ใช้ค่ารายงาน
     row['trash_'+sfx] = (soil != null && cane) ? (soil / cane * 100).toFixed(2) : '';
   });
   row._trashCalc = true;
